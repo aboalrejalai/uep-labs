@@ -2,11 +2,12 @@
 
 import * as React from "react"
 import type { GradeLevel } from "@/lib/schema"
+import { DEFAULT_AI, aiSettingsSchema, type AiSettings } from "@/lib/ai-options"
 
-export type Prefs = { stage: GradeLevel; muted: boolean; captions: boolean }
+export type Prefs = { stage: GradeLevel; muted: boolean; captions: boolean; ai: AiSettings }
 
 const KEY = "uep_board_prefs"
-const DEFAULTS: Prefs = { stage: "secondary", muted: false, captions: false }
+const DEFAULTS: Prefs = { stage: "secondary", muted: false, captions: false, ai: DEFAULT_AI }
 
 /** Board settings kept in localStorage. Read after hydration so server and client HTML match. */
 export function usePrefs() {
@@ -16,7 +17,7 @@ export function usePrefs() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Prefs> | null
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of saved settings after hydration
-      if (saved) setPrefs({ ...DEFAULTS, ...saved })
+      if (saved) setPrefs({ ...DEFAULTS, ...saved, ai: aiSettingsSchema.catch(DEFAULT_AI).parse(saved.ai ?? {}) })
     } catch {
       // Broken JSON: keep the defaults.
     }

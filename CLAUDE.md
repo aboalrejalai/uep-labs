@@ -22,11 +22,11 @@ The Next.js app is scaffolded; plan `.agents/plans/001-smart-whiteboard-mvp.plan
 - `bun test`: unit tests (`src/**/*.test.ts`)
 - `bun run lint`: ESLint
 
-The Gemini key lives in `.env.local` as `GEMINI_API_KEY` (git-ignored, server only).
+The keys live in `.env.local` (git-ignored, server only): `GEMINI_API_KEY` and `HUMAIN_VOICE_API_KEY`. `.env.example` lists them with the optional overrides.
 
 ## Rules
 
-- **Stack:** Next.js 16 (App Router) + React 19.3 + TypeScript + Tailwind + Three.js/R3F + Gemini (`gemini-3.5-flash-lite` for lessons, `gemini-3.8-flash-lite-tts` for voice). Everything runs locally for the hackathon: no Supabase or database; lessons and audio are cached on disk. Board drawing uses rough.js, SVG, Framer Motion and KaTeX.
+- **Stack:** Next.js 16 (App Router) + React 19.3 + TypeScript + Tailwind + Three.js/R3F + Gemini (lessons: `gemini-4-hydrogen` by default; voice: `gemini-3.8-flash-tts`) + HUMAIN Voice (`nebula` TTS). The student picks the model, thinking effort and voice provider in the board's account menu (`src/lib/ai-options.ts`, `components/board/AiMenu.tsx`); the choice is part of the cache key. Everything runs locally for the hackathon: no Supabase or database; lessons and audio are cached on disk. Board drawing uses rough.js, SVG, Framer Motion and KaTeX.
 - **UI:** upstream shadcn/ui with the Takwin Soft identity (teal `#037272`, IBM Plex Sans Arabic, lucide, light only), using the skill in `.agents/skills/takwin-soft` (linked from `.claude/skills/takwin-soft`). The sidebar and header are copied from the Takwin club app (`~/Desktop/Project/Takwin/components`). Arabic, right to left.
 - **AI output:** strict JSON checked with Zod. The model never returns x/y coordinates or free-form SVG. The layout engine in the front end places the elements.
 - **Keys:** the Gemini key is never sent to the browser. AI calls go through a server route or an Edge Function.

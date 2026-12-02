@@ -22,6 +22,7 @@ import { usePrefs } from "./usePrefs"
 import { InkLayer } from "./InkLayer"
 import { PEN_COLORS, readPicture, useInk, type InkTool } from "./ink"
 import { Toolbar } from "./Toolbar"
+import { AiMenu } from "./AiMenu"
 
 const STAGES: { value: GradeLevel; label: string }[] = [
   { value: "primary", label: "ابتدائي" },
@@ -88,11 +89,12 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
       const res = await fetch("/api/explain", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...a, stage: prefs.stage }),
+        body: JSON.stringify({ ...a, stage: prefs.stage, settings: prefs.ai }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.lesson) throw new Error(data.error ?? "حدث خطأ. حاول مرة ثانية.")
       setCurrent({ id: data.id, lesson: data.lesson, autoStart: true })
+      if (data.voice_warning) setError(data.voice_warning)
       window.history.replaceState(null, "", `/session/${data.id}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : "حدث خطأ. حاول مرة ثانية.")
@@ -149,7 +151,7 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
           <DropdownMenuTrigger aria-label="الحساب والإعدادات" className={roundBtn}>
             <User className="size-5" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-60">
+          <DropdownMenuContent align="start" className="w-64">
             <DropdownMenuLabel>الإعدادات</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">المرحلة الدراسية</DropdownMenuLabel>
@@ -160,6 +162,8 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+            <AiMenu ai={prefs.ai} onChange={(ai) => setPrefs({ ai })} />
             <DropdownMenuSeparator />
             <DropdownMenuCheckboxItem checked={!prefs.muted} onCheckedChange={(on) => setPrefs({ muted: !on })}>
               <Volume2 /> صوت الشرح

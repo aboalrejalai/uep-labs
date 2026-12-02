@@ -10,10 +10,20 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.5](#005) | 2026-12-03 | Pick the Gemini model, thinking effort and the voice (Google or HUMAIN) from the account menu. |
 | [0.0.4](#004) | 2026-12-03 | 122 ready labs, lessons on any topic with pictures and colours, and your own pen on the board. |
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.5
+
+2026-12-03
+
+- The account menu on the board now has «النموذج», «عمق التفكير» and «الصوت». Gemini 4 Hydrogen at medium thinking is the default; Neon, Carbon, 3.8 Flash and 3.5 Flash-Lite are there too.
+- Two voice providers: Google (`gemini-3.8-flash-tts`, six voices) and HUMAIN Voice (`nebula`, with the Saudi and other Arabic voices listed live from your account).
+- The keys stay on the server in `.env.local` (`GEMINI_API_KEY`, `HUMAIN_VOICE_API_KEY`). The menu says when a key is missing, and errors such as used-up HUMAIN credits show in Arabic.
+- The lesson server (Gemini with Google Search, voice, pictures, the cache key that includes the chosen model and voice) and the evaluation script are now in the repository.
 
 ## 0.0.4
 
