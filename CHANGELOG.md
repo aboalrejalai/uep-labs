@@ -4,16 +4,15 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 ## How versions are numbered
 
-- Every version is Beta until `1.0.0`.
-- The last number goes up by one with every set of changes: `0.0.1-beta`, then `0.0.2-beta`, and so on. The changelog entry is written in the same commit.
+- The last number goes up by one with every set of changes: `0.0.1`, then `0.0.2`, and so on. The changelog entry is written in the same commit.
 
 ## Release index
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
-| [0.0.1-beta](#001-beta) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+| [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
 
-## 0.0.1-beta
+## 0.0.1
 
 2026-12-02
 
