@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import fixture from "./fixtures/series-parallel.json"
 import { parseLesson } from "./schema"
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests break the lesson on purpose
 const clone = () => structuredClone(fixture) as unknown as Record<string, any>
 
 describe("lesson schema", () => {

@@ -75,6 +75,7 @@ function SidebarProvider({
   React.useEffect(() => {
     try {
       const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read saved state once after hydration
       if (saved !== null) _setOpen(saved === "true")
     } catch {}
   }, [])

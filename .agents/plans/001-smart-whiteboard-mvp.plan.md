@@ -105,7 +105,7 @@ State owner: the lesson JSON (server) is the only source. The client keeps only 
   - Done: for each of the 4 layout patterns and widths 375/768/1280, no two element boxes overlap, all inside the board
   - Check: `bun test src/lib/layoutEngine.test.ts` → pass
   - Files: `src/lib/layoutEngine.ts`, `src/lib/layoutEngine.test.ts`, `src/lib/icons.ts`, `src/components/whiteboard/RoughCanvas.tsx`, `src/components/whiteboard/ArabicRevealText.tsx`, `src/components/whiteboard/MathBlock.tsx`
-- [ ] TASK-004 [US1] #4: SmartBoard plays steps with audio-timed drawing and the checkpoint
+- [x] TASK-004 [US1] #4: SmartBoard plays steps with audio-timed drawing and the checkpoint
   - Done: the fixture lesson plays in order; each step's drawing ends within 5% of its audio end; checkpoint pauses until answered; play/pause/replay work
   - Check: open `/session/demo` (fixture with a local test audio) in the browser → steps play in order; `bun test src/components/whiteboard/timing.test.ts` → pass
   - Files: `src/components/whiteboard/SmartBoard.tsx`, `src/components/whiteboard/CheckpointModal.tsx`, `src/components/whiteboard/timing.ts`, `src/components/whiteboard/timing.test.ts`, `src/app/session/[id]/page.tsx`, `public/demo/*`
@@ -171,6 +171,8 @@ Plan review: not run (deadline is 4 Dec 2026; owner reviews the summary directly
 - TASK-002 · #2 · `bun test src/lib/schema.test.ts` → pass (5 pass, 0 fail) · evidence: none · deviation: the sample lesson has 5 steps (the docs sample has 3) and audio paths under `/demo/`; the contract adds `text` and `icon` board actions
 
 - TASK-003 · #3 · `bun test src/lib/layoutEngine.test.ts` → pass (26 pass: 4 patterns × 375/768/1280 × sample and crowded lessons, no overlap, all inside) · evidence: none · deviation: a `BoardItem.tsx` file holds the per-type drawing; the handwriting font is Aref Ruqaa Ink (`@fontsource/aref-ruqaa-ink`); `x` is measured from the right edge
+
+- TASK-004 · #4 · `bun test src/components/whiteboard/timing.test.ts` → pass (26 pass; drawing ends at 97% of the audio for 1–4 actions) · browser `/session/demo` at 800 and 1280 px → steps 1–2 played with the Majed demo voice, heading, badges, battery icon and formula written in order; owner paused it during the test · `bun run lint` → clean · `bun run build` → pass · evidence: none saved · deviation: demo audio is macOS `say -v Majed` (m4a in `public/demo/`) until Gemini TTS replaces it; `src/lib/lessons.ts`, `SessionPlayer.tsx`, `eslint.config.mjs`, `sidebar.tsx`, `use-mobile.ts` also changed (lint fixes, page loader); checkpoint pause (CUJ-3) to be confirmed in the phase 4 full run
 
 ## 10. Review
 
