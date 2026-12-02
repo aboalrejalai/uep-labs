@@ -10,9 +10,22 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.4](#004) | 2026-12-03 | 122 ready labs, lessons on any topic with pictures and colours, and your own pen on the board. |
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.4
+
+2026-12-03
+
+- The lab library: 122 ready interactive labs (PhET simulations from the University of Colorado Boulder, CC BY 4.0) with Arabic titles and their own icons, taken from the UEP app. Browse them at `/labs`, open one full screen, or let a lesson open the right lab beside the board. `bun run labs:download` saves them all so they work without the internet.
+- The board explains any topic, not only school lessons: books, money, habits, study skills. The model checks facts with Google Search when it is allowed to.
+- Livelier boards: colourful icons from a local Fluent Emoji set, bubbles and boxes in six colours, ticked or numbered lists, and real pictures (photos from Wikimedia Commons, book covers from Open Library) saved with the lesson.
+- Your own layer on the board: pen in five colours, highlighter, eraser, your own pictures (move, resize, remove), undo and clear. Notes are kept per lesson on the device.
+- The lesson plays like a teacher, not a video: the step numbers and the play, pause, back and next buttons are gone.
+- A second demo lesson, «سيكولوجية المال», shows a book lesson.
+- The Next.js badge no longer shows on screen.
 
 ## 0.0.3
 

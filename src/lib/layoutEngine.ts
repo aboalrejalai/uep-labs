@@ -56,6 +56,10 @@ export function widthOf(action: BoardAction, col: number): number {
       return Math.min(col, 440)
     case "icon":
       return Math.min(col, 150)
+    case "list":
+      return Math.min(col, 520)
+    case "image":
+      return Math.min(col, action.kind === "book_cover" ? 220 : 380)
   }
 }
 
@@ -80,6 +84,10 @@ export function measure(action: BoardAction, w: number): number {
       return 36 + lines(action.text, w - 40, CHAR.box) * 32 + (action.sub ? lines(action.sub, w - 40, 11) * 26 : 0)
     case "graph":
       return Math.round(w * 0.62) + (action.caption ? 44 : 8)
+    case "list":
+      return 12 + action.items.reduce((sum, item) => sum + lines(item, w - 56, CHAR.text) * 34 + 10, 0)
+    case "image":
+      return Math.round(w * (action.kind === "book_cover" ? 1.5 : 0.66)) + (action.caption ? 40 : 10)
   }
 }
 

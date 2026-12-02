@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import fixture from "./fixtures/series-parallel.json"
+import money from "./fixtures/psychology-of-money.json"
 import { parseLesson } from "./schema"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests break the lesson on purpose
@@ -32,6 +33,19 @@ describe("lesson schema", () => {
   test("an unknown layout pattern is rejected", () => {
     const lesson = clone()
     lesson.layout_pattern = "free_canvas"
+    expect(parseLesson(lesson).success).toBe(false)
+  })
+
+  test("the book demo (life topic with image, list, colours) is a valid lesson", () => {
+    const result = parseLesson(money)
+    expect(result.success).toBe(true)
+  })
+
+  test("open_lab only accepts a lab from the library", () => {
+    const lesson = clone()
+    lesson.steps[0].open_lab = { lab_id: "pendulum-lab" }
+    expect(parseLesson(lesson).success).toBe(true)
+    lesson.steps[0].open_lab = { lab_id: "not-a-lab" }
     expect(parseLesson(lesson).success).toBe(false)
   })
 })

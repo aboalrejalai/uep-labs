@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react"
+import { Play } from "lucide-react"
 import type { Lesson } from "@/lib/schema"
 import { layoutLesson } from "@/lib/layoutEngine"
 import { cn } from "@/lib/utils"
@@ -9,10 +9,9 @@ import { BoardItem } from "@/components/whiteboard/BoardItem"
 import { CheckpointModal } from "@/components/whiteboard/CheckpointModal"
 import { scheduleStep } from "@/components/whiteboard/timing"
 import { LazyCircuitLab } from "@/components/labs3d/LazyCircuitLab"
+import { LabFrame } from "@/components/labs/LabFrame"
+import { getLab } from "@/lib/labs/catalog"
 import { useLessonPlayer } from "./useLessonPlayer"
-
-const iconBtn =
-  "flex size-9 items-center justify-center rounded-full text-[#1d1d1f] transition hover:bg-black/5 disabled:opacity-30 disabled:hover:bg-transparent"
 
 /**
  * A lesson on the full-screen board: the writing in a centred column that scrolls with the
@@ -25,6 +24,7 @@ export function LessonView({
   muted,
   captions,
   hold,
+  children,
 }: {
   lesson: Lesson
   autoStart: boolean
@@ -32,9 +32,11 @@ export function LessonView({
   captions: boolean
   /** Pause the lesson (a new question is being prepared). */
   hold: boolean
+  /** The student's own layer (pen, pictures), drawn over the lesson and scrolling with it. */
+  children?: React.ReactNode
 }) {
   const player = useLessonPlayer(lesson, muted)
-  const { steps, step, index, status, runId, durationMs, start, pause, resume, advance } = player
+  const { steps, step, index, status, runId, durationMs, start, pause, advance } = player
   const boardRef = React.useRef<HTMLDivElement>(null)
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const [width, setWidth] = React.useState(0)
@@ -75,9 +77,15 @@ export function LessonView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run per step run, not per render
   }, [runId, status === "playing"])
 
-  let activeSummon: { summon: NonNullable<(typeof steps)[number]["summon_3d"]>; stepId: string } | null = null
+  // The lab beside the board: the latest step so far that opens one stays open.
+  let activeLab: { kind: "phet"; id: string } | { kind: "circuit3d"; summon: NonNullable<(typeof steps)[number]["summon_3d"]>; stepId: string } | null = null
   if (status !== "ready")
-    for (let i = index; i >= 0 && !activeSummon; i--) if (steps[i].summon_3d) activeSummon = { summon: steps[i].summon_3d!, stepId: steps[i].id }
+    for (let i = index; i >= 0 && !activeLab; i--) {
+      const s = steps[i]
+      if (s.open_lab && getLab(s.open_lab.lab_id)) activeLab = { kind: "phet", id: s.open_lab.lab_id }
+      else if (s.summon_3d) activeLab = { kind: "circuit3d", summon: s.summon_3d, stepId: s.id }
+    }
+  const phetLab = activeLab?.kind === "phet" ? getLab(activeLab.id) : undefined
 
   const started = status !== "ready"
   const showCaption = started && (captions || muted) && step
@@ -85,8 +93,9 @@ export function LessonView({
   return (
     <div className="absolute inset-0 flex flex-col lg:flex-row">
       {/* Board */}
-      <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
-        <div ref={boardRef} className={cn("relative w-full", status === "paused" && "board-paused")} style={{ height: layout?.height ?? "100%" }}>
+      <div ref={scrollRef} data-board-scroll className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+        <div ref={boardRef} className={cn("relative mr-16", status === "paused" && "board-paused")} style={{ height: layout?.height ?? "100%" }}>
+          {children}
           {started &&
             layout?.items.map((item) => {
               if (item.stepIndex > index) return null
@@ -118,43 +127,19 @@ export function LessonView({
       </div>
 
       {/* 3D lab: beside the board on wide screens, a panel above the question bar on phones */}
-      {activeSummon && (
-        <div className="relative mx-3 mb-[104px] h-[40dvh] shrink-0 overflow-hidden rounded-2xl border border-black/10 bg-[#0d1b1e] shadow-[0_10px_30px_rgba(0,0,0,0.18)] lg:mx-0 lg:me-4 lg:mt-20 lg:mb-[112px] lg:h-auto lg:w-[44%]">
-          <LazyCircuitLab
-            key={`${activeSummon.stepId}-${activeSummon.summon.mode}`}
-            initialMode={activeSummon.summon.mode}
-            highlight={activeSummon.summon.highlight_parts}
-            animateCurrent={activeSummon.summon.animate_current}
-            controls={activeSummon.summon.interactive_controls}
-          />
-        </div>
-      )}
-
-      {/* Player pill, beside the sound and account buttons (top left) */}
-      {started && (
-        <div className="absolute top-4 left-[7.5rem] z-40 flex items-center gap-0.5 rounded-full border border-black/10 bg-white/90 p-1 shadow-[0_4px_16px_rgba(0,0,0,0.08)] backdrop-blur" dir="rtl">
-          <button type="button" className={iconBtn} aria-label="الخطوة السابقة" disabled={index === 0} onClick={() => void start(index - 1)}>
-            <SkipForward className="size-4" />
-          </button>
-          {status === "playing" || status === "loading" ? (
-            <button type="button" className={iconBtn} aria-label="إيقاف مؤقت" onClick={pause} disabled={status === "loading"}>
-              <Pause className="size-4 fill-current" />
-            </button>
-          ) : status === "paused" ? (
-            <button type="button" className={iconBtn} aria-label="كمّل" onClick={resume}>
-              <Play className="size-4 fill-current" />
-            </button>
-          ) : (
-            <button type="button" className={iconBtn} aria-label="أعد الشرح" onClick={() => void start(0)}>
-              <RotateCcw className="size-4" />
-            </button>
-          )}
-          <button type="button" className={iconBtn} aria-label="الخطوة التالية" disabled={index + 1 >= steps.length} onClick={() => void start(index + 1)}>
-            <SkipBack className="size-4" />
-          </button>
-          <span className="px-2 text-sm font-semibold tabular-nums text-[#55555c]">
-            {Math.min(index + 1, steps.length)} / {steps.length}
-          </span>
+      {activeLab && (
+        <div className="relative mx-3 mb-[104px] h-[42dvh] shrink-0 overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.18)] lg:mx-0 lg:me-4 lg:mt-20 lg:mb-[112px] lg:h-auto lg:w-[46%]">
+          {phetLab ? (
+            <LabFrame key={phetLab.id} lab={phetLab} />
+          ) : activeLab.kind === "circuit3d" ? (
+            <LazyCircuitLab
+              key={`${activeLab.stepId}-${activeLab.summon.mode}`}
+              initialMode={activeLab.summon.mode}
+              highlight={activeLab.summon.highlight_parts}
+              animateCurrent={activeLab.summon.animate_current}
+              controls={activeLab.summon.interactive_controls}
+            />
+          ) : null}
         </div>
       )}
 

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Atom, PenLine, Presentation } from "lucide-react"
+import { Atom, BookOpen, PenLine, Presentation } from "lucide-react"
 
 // Home: one clear way in. The board itself is a full-screen app at /board.
 export default function HomePage() {
@@ -9,7 +9,7 @@ export default function HomePage() {
         <h1 className="text-4xl font-bold md:text-5xl">
           اسأل، و<span className="text-gradient">السبورة تشرح</span>
         </h1>
-        <p className="text-lg text-muted-foreground">اكتب سؤالك أو قله بصوتك أو صوّر صفحة من كتابك، وتنكتب السبورة معك وأنت تسمع الشرح.</p>
+        <p className="text-lg text-muted-foreground">اسأل عن أي شيء: درس، كتاب، مهارة أو فكرة. اكتب أو تكلّم أو صوّر صفحة، وتنكتب السبورة معك وأنت تسمع الشرح.</p>
       </div>
       <Link
         href="/board"
@@ -19,10 +19,13 @@ export default function HomePage() {
       </Link>
       <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
         <Link href="/session/demo" className="flex items-center gap-2 rounded-full border bg-card px-5 py-2.5 font-medium transition hover:bg-muted">
-          <Presentation className="size-4 text-primary" /> شاهد درساً تجريبياً
+          <Presentation className="size-4 text-primary" /> درس تجريبي: الدوائر
         </Link>
-        <Link href="/lab/circuit" className="flex items-center gap-2 rounded-full border bg-card px-5 py-2.5 font-medium transition hover:bg-muted">
-          <Atom className="size-4 text-primary" /> معمل الدوائر ثلاثي الأبعاد
+        <Link href="/session/money" className="flex items-center gap-2 rounded-full border bg-card px-5 py-2.5 font-medium transition hover:bg-muted">
+          <BookOpen className="size-4 text-primary" /> درس تجريبي: سيكولوجية المال
+        </Link>
+        <Link href="/labs" className="flex items-center gap-2 rounded-full border bg-card px-5 py-2.5 font-medium transition hover:bg-muted">
+          <Atom className="size-4 text-primary" /> المعامل الافتراضية (122 تجربة)
         </Link>
       </div>
     </section>

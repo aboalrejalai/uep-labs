@@ -1,0 +1,117 @@
+{
+  "lesson_id": "psychology_of_money_demo",
+  "title": "سيكولوجية المال: أهم الدروس",
+  "grade_level": "secondary",
+  "layout_pattern": "flow_vertical",
+  "steps": [
+    {
+      "id": "step_1",
+      "say": "كتاب سيكولوجية المال لمورغان هاوسل يقول فكرة بسيطة: نجاحك مع المال يعتمد على سلوكك أكثر من ذكائك.",
+      "board_actions": [
+        {
+          "type": "heading",
+          "text": "سيكولوجية المال"
+        },
+        {
+          "type": "image",
+          "kind": "book_cover",
+          "query": "The Psychology of Money Morgan Housel",
+          "caption": "مورغان هاوسل",
+          "src": "/demo/money/cover.jpg",
+          "credit": "The Psychology of Money · Open Library"
+        },
+        {
+          "type": "bubble",
+          "text": "السلوك أهم من الذكاء",
+          "color": "purple"
+        }
+      ],
+      "audio_url": "/demo/money/step_1.m4a"
+    },
+    {
+      "id": "step_2",
+      "say": "أول درس: قوة الفائدة المركبة. مبلغ صغير تستثمره بانتظام، ومع الوقت ينمو نموًّا كبيرًا.",
+      "board_actions": [
+        {
+          "type": "box",
+          "text": "الفائدة المركبة",
+          "sub": "الوقت هو السر",
+          "color": "green"
+        },
+        {
+          "type": "graph",
+          "curve": "exponential",
+          "x_label": "السنوات",
+          "y_label": "المال",
+          "caption": "النمو يتسارع مع الوقت"
+        }
+      ],
+      "audio_url": "/demo/money/step_2.m4a"
+    },
+    {
+      "id": "step_3",
+      "say": "ثاني درس: الثروة هي المال الذي لا تراه، أي ما تدّخره ولا تصرفه على المظاهر.",
+      "board_actions": [
+        {
+          "type": "icon",
+          "name": "money-bag",
+          "label": "الثروة"
+        },
+        {
+          "type": "bubble",
+          "text": "ما لا تصرفه",
+          "color": "yellow"
+        },
+        {
+          "type": "bubble",
+          "text": "يصير ثروتك",
+          "color": "orange"
+        }
+      ],
+      "audio_url": "/demo/money/step_3.m4a"
+    },
+    {
+      "id": "step_4",
+      "say": "توقّع: شخصان يدّخران المبلغ نفسه كل شهر، واحد بدأ في العشرين والثاني في الثلاثين. من يجمع أكثر عند الستين؟",
+      "board_actions": [
+        {
+          "type": "icon",
+          "name": "hourglass-not-done",
+          "label": "الوقت"
+        }
+      ],
+      "checkpoint": {
+        "question": "من يجمع مالًا أكثر عند الستين؟",
+        "options": [
+          "من بدأ في العشرين",
+          "من بدأ في الثلاثين",
+          "يتساويان"
+        ],
+        "correct_index": 0,
+        "explanation": "عشر سنوات إضافية من الفائدة المركبة تضاعف النمو تقريبًا."
+      },
+      "audio_url": "/demo/money/step_4.m4a"
+    },
+    {
+      "id": "step_5",
+      "say": "وأخيرًا: اترك هامش أمان، وادّخر قبل أن تصرف، واصبر على استثمارك سنوات طويلة.",
+      "board_actions": [
+        {
+          "type": "list",
+          "style": "check",
+          "items": [
+            "هامش أمان للطوارئ",
+            "ادّخر قبل أن تصرف",
+            "اصبر سنوات طويلة"
+          ]
+        },
+        {
+          "type": "note",
+          "text": "الصبر أقوى أداة مالية",
+          "tone": "success"
+        }
+      ],
+      "audio_url": "/demo/money/step_5.m4a"
+    }
+  ]
+}

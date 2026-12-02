@@ -1,35 +1,20 @@
 import { z } from "zod"
+import { BOARD_ICON_NAMES } from "./board-icons"
+import { LAB_IDS as LIBRARY_LAB_IDS } from "./labs/catalog"
 
 // The lesson contract shared by the API route, the model prompt and the board.
 // It matches docs/schema/lesson-schema.txt. Every object is strict: the model may not
 // add x/y, SVG or any field the layout engine does not own.
 
-export const ICON_NAMES = [
-  "battery",
-  "bulb",
-  "switch",
-  "wire",
-  "resistor",
-  "ammeter",
-  "voltmeter",
-  "lightning",
-  "atom",
-  "molecule",
-  "flask",
-  "magnet",
-  "planet",
-  "triangle",
-  "circle",
-  "graph",
-  "lightbulb_idea",
-  "warning",
-  "check",
-  "question",
-] as const
+// Icons come from the board's local library (Fluent Emoji, see src/lib/board-icons.ts).
+export const ICON_NAMES = BOARD_ICON_NAMES
 
 export const LAYOUT_PATTERNS = ["flow_vertical", "comparison_split", "concept_cards", "lab_3d_split"] as const
 export const GRADE_LEVELS = ["primary", "intermediate", "secondary"] as const
 export const NOTE_TONES = ["info", "warning", "success"] as const
+export const INK_COLORS = ["yellow", "pink", "blue", "green", "purple", "orange"] as const
+export const LIST_STYLES = ["check", "number", "dot"] as const
+export const IMAGE_KINDS = ["photo", "book_cover"] as const
 export const GRAPH_CURVES = ["linear", "quadratic", "cubic", "exponential", "sine", "inverse", "decreasing"] as const
 
 export const LAB_IDS = ["electric_circuit"] as const
@@ -47,9 +32,21 @@ export const boardActionSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("note"), text: text(120), tone: z.enum(NOTE_TONES) }),
   z.strictObject({ type: z.literal("icon"), name: z.enum(ICON_NAMES), label: text(30).optional() }),
   // A key idea in a yellow hand-drawn bubble. Consecutive bubbles and boxes are joined by a line.
-  z.strictObject({ type: z.literal("bubble"), text: text(40) }),
+  z.strictObject({ type: z.literal("bubble"), text: text(40), color: z.enum(INK_COLORS).optional() }),
   // A hand-drawn box with a title and an optional second line.
-  z.strictObject({ type: z.literal("box"), text: text(40), sub: text(60).optional() }),
+  z.strictObject({ type: z.literal("box"), text: text(40), sub: text(60).optional(), color: z.enum(INK_COLORS).optional() }),
+  // A short list of 2 to 5 points, ticked, numbered or dotted.
+  z.strictObject({ type: z.literal("list"), items: z.array(text(60)).min(2).max(5), style: z.enum(LIST_STYLES) }),
+  // A picture found by the server from the model's search words: a photo (Wikimedia Commons)
+  // or a book cover (Open Library). `src` and `credit` are filled in by the server.
+  z.strictObject({
+    type: z.literal("image"),
+    kind: z.enum(IMAGE_KINDS),
+    query: text(80),
+    caption: text(60).optional(),
+    src: z.string().optional(),
+    credit: z.string().max(160).optional(),
+  }),
   // A sketched graph of a standard curve, optionally with the area under it shaded.
   z.strictObject({
     type: z.literal("graph"),
@@ -60,6 +57,9 @@ export const boardActionSchema = z.discriminatedUnion("type", [
     caption: text(60).optional(),
   }),
 ])
+
+// Opens one of the 122 ready labs (PhET simulations) beside the board.
+export const openLabSchema = z.strictObject({ lab_id: z.enum(LIBRARY_LAB_IDS) })
 
 export const summon3dSchema = z.strictObject({
   lab_id: z.enum(LAB_IDS),
@@ -85,6 +85,7 @@ export const stepSchema = z.strictObject({
   duration_ms: z.number().int().positive().optional(),
   board_actions: z.array(boardActionSchema).max(4).optional(),
   summon_3d: summon3dSchema.optional(),
+  open_lab: openLabSchema.optional(),
   checkpoint: checkpointSchema.optional(),
 })
 
@@ -104,6 +105,8 @@ export type Lesson = z.infer<typeof lessonSchema>
 export type LayoutPattern = (typeof LAYOUT_PATTERNS)[number]
 export type GradeLevel = (typeof GRADE_LEVELS)[number]
 export type IconName = (typeof ICON_NAMES)[number]
+export type InkColor = (typeof INK_COLORS)[number]
+export type OpenLab = z.infer<typeof openLabSchema>
 
 /** The model's raw output has no audio yet: audio_url and duration_ms are added by the server. */
 export const generatedLessonSchema = lessonSchema

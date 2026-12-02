@@ -1,13 +1,14 @@
 {
   "name": "uep-labs",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "bun test src scripts"
+    "test": "bun test src scripts",
+    "labs:download": "bun scripts/download-labs.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
@@ -20,6 +21,7 @@
     "lucide-react": "^1.86.0",
     "motion": "^14.14.0",
     "next": "16.5.0",
+    "perfect-freehand": "^1.2.3",
     "radix-ui": "^1.8.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -31,6 +33,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bun": "latest",
     "@types/katex": "^0.16.8",
@@ -45,5 +48,8 @@
     "typescript": "^5"
   },
   "packageManager": "bun@1.4.4",
-  "trustedDependencies": ["sharp", "unrs-resolver"]
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
 }

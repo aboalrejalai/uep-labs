@@ -13,3 +13,5 @@ dist/
 public/audio/
 *.tsbuildinfo
 next-env.d.ts
+public/phet/
+public/lesson-media/

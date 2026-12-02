@@ -15,11 +15,13 @@
         },
         {
           "type": "bubble",
-          "text": "توالي: مسار واحد"
+          "text": "توالي: مسار واحد",
+          "color": "yellow"
         },
         {
           "type": "bubble",
-          "text": "توازي: عدة مسارات"
+          "text": "توازي: عدة مسارات",
+          "color": "blue"
         }
       ]
     },
@@ -29,9 +31,9 @@
       "audio_url": "/demo/step_2.m4a",
       "board_actions": [
         {
-          "type": "box",
-          "text": "البطارية",
-          "sub": "تدفع التيار في مسار واحد"
+          "type": "icon",
+          "name": "battery",
+          "label": "البطارية"
         },
         {
           "type": "formula",
@@ -43,20 +45,8 @@
           "tone": "warning"
         }
       ],
-      "summon_3d": {
-        "lab_id": "electric_circuit",
-        "mode": "series",
-        "highlight_parts": [
-          "battery",
-          "bulb_1",
-          "bulb_2"
-        ],
-        "animate_current": true,
-        "interactive_controls": [
-          "switch_toggle",
-          "voltage_slider",
-          "remove_bulb"
-        ]
+      "open_lab": {
+        "lab_id": "circuit-construction-kit-dc"
       }
     },
     {
@@ -92,20 +82,8 @@
           "caption": "كلما زادت الفروع قلّت المقاومة الكلية"
         }
       ],
-      "summon_3d": {
-        "lab_id": "electric_circuit",
-        "mode": "parallel",
-        "highlight_parts": [
-          "bulb_1",
-          "bulb_2",
-          "wires"
-        ],
-        "animate_current": true,
-        "interactive_controls": [
-          "switch_toggle",
-          "voltage_slider",
-          "remove_bulb"
-        ]
+      "open_lab": {
+        "lab_id": "circuit-construction-kit-dc"
       }
     },
     {
@@ -115,13 +93,17 @@
       "board_actions": [
         {
           "type": "icon",
-          "name": "lightbulb_idea",
+          "name": "house",
           "label": "في البيت"
         },
         {
-          "type": "box",
-          "text": "المنازل على التوازي",
-          "sub": "كل جهاز يأخذ نفس الجهد ويعمل وحده"
+          "type": "list",
+          "style": "check",
+          "items": [
+            "كل جهاز يأخذ نفس الجهد",
+            "خراب جهاز لا يطفئ البقية",
+            "نشغّل كل جهاز بمفتاحه"
+          ]
         }
       ]
     }

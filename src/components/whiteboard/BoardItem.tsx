@@ -1,10 +1,10 @@
 "use client"
 
 import type { PlacedAction } from "@/lib/layoutEngine"
-import { ICONS } from "@/lib/icons"
 import { ArabicRevealText } from "./ArabicRevealText"
 import { GraphSketch } from "./GraphSketch"
-import { INK, TONE } from "./ink"
+import { BoardIcon } from "./BoardIcon"
+import { FILL, INK, TONE } from "./ink"
 import { MathBlock } from "./MathBlock"
 import { RoughCanvas } from "./RoughCanvas"
 
@@ -56,7 +56,7 @@ export function BoardItem({ item, timing }: { item: PlacedAction; timing: ItemTi
       const text = part(0.3, 1)
       body = (
         <div className="relative flex h-full w-full items-center justify-center px-9">
-          <RoughCanvas shape="ellipse" width={box.w} height={box.h} color={INK.main} fill={INK.yellow} strokeWidth={2} seed={seed} {...shape} animate={animate} />
+          <RoughCanvas shape="ellipse" width={box.w} height={box.h} color={INK.main} fill={FILL[action.color ?? "yellow"].strong} strokeWidth={2} seed={seed} {...shape} animate={animate} />
           <ArabicRevealText text={action.text} {...text} animate={animate} className="text-center text-[22px] leading-[32px]" />
         </div>
       )
@@ -68,7 +68,7 @@ export function BoardItem({ item, timing }: { item: PlacedAction; timing: ItemTi
       const sub = part(0.7, 1)
       body = (
         <div className="relative flex h-full w-full flex-col items-center justify-center px-5 text-center">
-          <RoughCanvas shape="frame" width={box.w} height={box.h} color={INK.main} fill="#ffffff" strokeWidth={2} seed={seed} {...shape} animate={animate} />
+          <RoughCanvas shape="frame" width={box.w} height={box.h} color={INK.main} fill={action.color ? FILL[action.color].soft : "#ffffff"} strokeWidth={2} seed={seed} {...shape} animate={animate} />
           <ArabicRevealText text={action.text} {...title} animate={animate} className="text-[22px] leading-[32px]" />
           {action.sub && (
             <ArabicRevealText text={action.sub} {...sub} animate={animate} className="text-[17px] leading-[26px] font-semibold" />
@@ -126,15 +126,61 @@ export function BoardItem({ item, timing }: { item: PlacedAction; timing: ItemTi
       )
       break
     }
-    case "icon": {
-      const Icon = ICONS[action.name]
+    case "icon":
       body = (
         <div className="flex h-full flex-col items-center justify-start gap-1 pt-1">
           <span className={animate ? "anim-pop" : undefined} style={animate ? { animationDelay: `${delayMs}ms`, animationDuration: `${Math.round(durationMs * 0.45)}ms` } : undefined}>
-            <Icon className="size-20" strokeWidth={1.7} color={INK.green} />
+            <BoardIcon name={action.name} size={84} />
           </span>
           {action.label && <ArabicRevealText text={action.label} {...part(0.45, 1)} animate={animate} className="text-center text-xl" />}
         </div>
+      )
+      break
+    case "list": {
+      const each = 1 / action.items.length
+      body = (
+        <ul className="flex flex-col gap-2.5 pt-1">
+          {action.items.map((t, i) => {
+            const p = part(i * each, (i + 1) * each)
+            const mark = action.style === "number" ? String(i + 1).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : action.style === "check" ? "✓" : "•"
+            return (
+              <li key={i} className="flex items-start gap-3">
+                <span
+                  className={`font-board mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-lg ${animate ? "anim-pop" : ""}`}
+                  style={{
+                    background: action.style === "check" ? FILL.green.strong : FILL.yellow.strong,
+                    ...(animate ? { animationDelay: `${p.delayMs}ms`, animationDuration: `${Math.round(p.durationMs * 0.3)}ms` } : {}),
+                  }}
+                >
+                  {mark}
+                </span>
+                <ArabicRevealText text={t} delayMs={p.delayMs + Math.round(p.durationMs * 0.2)} durationMs={Math.round(p.durationMs * 0.8)} animate={animate} className="text-[21px] leading-[34px]" />
+              </li>
+            )
+          })}
+        </ul>
+      )
+      break
+    }
+    case "image": {
+      const imgH = Math.round(box.w * (action.kind === "book_cover" ? 1.5 : 0.66))
+      body = (
+        <figure className="flex flex-col items-center gap-2">
+          <div
+            className={`relative overflow-hidden rounded-xl border-[3px] border-[#1d1d1f] bg-white shadow-[4px_5px_0_rgba(0,0,0,0.85)] ${animate ? "anim-pop" : ""}`}
+            style={{ width: box.w, height: imgH, rotate: action.kind === "book_cover" ? "-2deg" : "1deg", ...(animate ? { animationDelay: `${delayMs}ms`, animationDuration: `${Math.round(durationMs * 0.4)}ms` } : {}) }}
+          >
+            {action.src ? (
+              // eslint-disable-next-line @next/next/no-img-element -- saved with the lesson under public/lesson-media
+              <img src={action.src} alt={action.caption ?? action.query} className="size-full object-cover" title={action.credit} />
+            ) : (
+              <div className="flex size-full items-center justify-center bg-[#fff6d1]">
+                <BoardIcon name={action.kind === "book_cover" ? "closed-book" : "camera"} size={72} />
+              </div>
+            )}
+          </div>
+          {action.caption && <ArabicRevealText text={action.caption} {...part(0.45, 1)} animate={animate} className="text-center text-[18px] leading-[28px] font-semibold" />}
+        </figure>
       )
       break
     }

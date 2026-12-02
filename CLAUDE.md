@@ -50,13 +50,17 @@ The system is a JSON-driven rendering pipeline: no video is streamed and the mod
 - Lesson: `lesson_id`, `title`, `grade_level`, `layout_pattern`, `steps[]`.
 - `layout_pattern` is one of `flow_vertical`, `comparison_split`, `concept_cards`, `lab_3d_split`. The model picks the pattern only; `src/lib/layoutEngine.ts` computes positions and sizes for the screen width, right to left.
 - Step: `id`, `say`, `audio_url`, `duration_ms`, optional `board_actions[]`, `summon_3d`, `checkpoint`.
-- `board_actions` types in the sample: `heading`, `badge_pair`, `formula` (LaTeX for KaTeX), `note` (with `tone`). The app adds `text`, `icon`, `bubble`, `box` and `graph` (a standard curve by name). Every shape is a fixed SVG template; icons are referenced by name from `src/lib/icons.ts`.
-- `summon_3d`: `lab_id` (e.g. `electric_circuit`), `mode` (e.g. `series`/`parallel`), `highlight_parts`, `animate_current`, `interactive_controls`.
+- `board_actions` types in the sample: `heading`, `badge_pair`, `formula` (LaTeX for KaTeX), `note` (with `tone`). The app adds `text`, `icon`, `bubble` and `box` (with a colour name), `list`, `image` (search words; the server adds `src`) and `graph` (a standard curve by name). Every shape is a fixed SVG template; icons are referenced by name from `src/lib/icons.ts`.
+- `open_lab`: `lab_id` from the lab library. `summon_3d` (the older 3D circuit lab): `lab_id`, `mode`, `highlight_parts`, `animate_current`, `interactive_controls`.
 - `checkpoint`: `question`, `options`, `correct_index`, `explanation` ("predict before you try").
 
-### 3D labs
+### Labs
 
-Three planned labs: electric circuit (series/parallel), conic sections, molecules. The circuit lab is the one the first complete scenario needs.
+The lab library is 122 PhET simulations (`src/lib/labs/catalog.ts`, from the UEP app's `phetSimulations.ts`, icons in `public/labs/icons`). A step's `open_lab: { lab_id }` shows one beside the board (`components/labs/LabFrame.tsx`); `/labs` lists them. `bun run labs:download` saves them to `public/phet/` (git-ignored, ~370 MB) so they run offline. The older hand-built 3D circuit lab (`summon_3d`, `/lab/circuit`) is kept but no longer used by lessons.
+
+### Topics
+
+Lessons cover any safe topic, not only school: books, money, habits, study skills. Gemini uses Google Search grounding when allowed (`GEMINI_SEARCH=off` turns it off). `image` actions carry search words only; `src/lib/images.ts` finds the picture (Wikimedia Commons or Open Library) and saves it to `public/lesson-media/<key>/`. Icons come from a local Fluent Emoji subset (`src/lib/board-icons.ts`, rebuilt by `bun scripts/build-icons.ts`). The student's pen, highlighter and pictures live in `components/board/InkLayer.tsx`, saved per lesson in localStorage.
 
 ### Targets
 

@@ -13,3 +13,13 @@ export const INK = {
 } as const
 
 export const TONE = { warning: INK.red, success: INK.green, info: INK.blue } as const
+
+/** Highlighter fills for bubbles (strong) and boxes (soft), by colour name. */
+export const FILL = {
+  yellow: { strong: "#ffd84d", soft: "#fff6d1" },
+  pink: { strong: "#ffb3c8", soft: "#ffe9ef" },
+  blue: { strong: "#9fcbff", soft: "#e6f1ff" },
+  green: { strong: "#a7e8b8", soft: "#e5f8ea" },
+  purple: { strong: "#cdbbff", soft: "#efe9ff" },
+  orange: { strong: "#ffc483", soft: "#fff0de" },
+} as const

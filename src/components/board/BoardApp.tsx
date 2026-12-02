@@ -19,6 +19,9 @@ import { PenIcon } from "@/components/whiteboard/Pen"
 import { Composer, type Ask } from "./Composer"
 import { LessonView } from "./LessonView"
 import { usePrefs } from "./usePrefs"
+import { InkLayer } from "./InkLayer"
+import { PEN_COLORS, readPicture, useInk, type InkTool } from "./ink"
+import { Toolbar } from "./Toolbar"
 
 const STAGES: { value: GradeLevel; label: string }[] = [
   { value: "primary", label: "ابتدائي" },
@@ -44,6 +47,26 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
   const [busy, setBusy] = React.useState(false)
   const [phase, setPhase] = React.useState(0)
   const [error, setError] = React.useState<string | null>(null)
+  const [tool, setTool] = React.useState<InkTool>("none")
+  const [penColor, setPenColor] = React.useState<string>(PEN_COLORS[1])
+  const ink = useInk(current?.id ?? "blank")
+
+  // A picture the student adds lands in the middle of what they are looking at.
+  async function addPicture(file: File) {
+    try {
+      const pic = await readPicture(file)
+      const scroller = document.querySelector<HTMLElement>("[data-board-scroll]")
+      const view = { top: scroller?.scrollTop ?? 0, width: scroller?.clientWidth ?? window.innerWidth, height: scroller?.clientHeight ?? window.innerHeight }
+      const w = Math.min(320, pic.w, view.width - 120)
+      const h = (w * pic.h) / pic.w
+      ink.add({ kind: "picture", src: pic.src, w, h, x: (view.width - w) / 2, y: view.top + Math.max(90, (view.height - h) / 2 - 60) })
+      setTool("none")
+    } catch {
+      setError("ما قدرنا نقرأ الصورة. جرّب صورة ثانية.")
+    }
+  }
+
+  const layer = <InkLayer ink={ink} tool={tool} color={penColor} />
 
   React.useEffect(() => {
     if (!busy) return
@@ -81,16 +104,32 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
   return (
     <div className="board-surface fixed inset-0 z-50 overflow-hidden text-[#1d1d1f]" dir="rtl">
       {current ? (
-        <LessonView key={current.id} lesson={current.lesson} autoStart={current.autoStart} muted={prefs.muted} captions={prefs.captions} hold={busy} />
+        <LessonView key={current.id} lesson={current.lesson} autoStart={current.autoStart} muted={prefs.muted} captions={prefs.captions} hold={busy}>
+          {layer}
+        </LessonView>
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center px-6 pb-28">
-          {!busy && (
-            <p className="font-board max-w-xl text-center text-[32px] leading-[1.4] text-[#1d1d1f] md:text-[44px]">
-              اسألني عن أي شيء وسأشرحه على السبورة
-            </p>
-          )}
+        <div data-board-scroll className="absolute inset-0">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 pb-28">
+            {!busy && !ink.items.length && (
+              <p className="font-board max-w-xl text-center text-[32px] leading-[1.4] text-[#1d1d1f] md:text-[44px]">
+                اسألني عن أي شيء وسأشرحه على السبورة
+              </p>
+            )}
+          </div>
+          {layer}
         </div>
       )}
+
+      <Toolbar
+        tool={tool}
+        color={penColor}
+        canUndo={ink.items.length > 0}
+        onTool={setTool}
+        onColor={setPenColor}
+        onPicture={(f) => void addPicture(f)}
+        onUndo={ink.undo}
+        onClear={ink.clear}
+      />
 
       {busy && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-[#fbf8f1]/85 pb-28 backdrop-blur-[2px]" role="status">
@@ -131,12 +170,17 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href="/session/demo">
-                <Presentation /> الدرس التجريبي
+                <Presentation /> درس تجريبي: الدوائر
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link href="/lab/circuit">
-                <Atom /> معمل الدوائر
+              <Link href="/session/money">
+                <Presentation /> درس تجريبي: سيكولوجية المال
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/labs">
+                <Atom /> المعامل الافتراضية
               </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
