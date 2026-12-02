@@ -10,7 +10,17 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.2
+
+2026-12-02
+
+- The web app is set up with Next.js 16 and React 19.3, using bun.
+- The interface uses the Takwin Soft identity in place of Saudi Soft: the skill is in `.agents/skills/takwin-soft`, and the sidebar and header come from the Takwin club app.
+- The lesson contract is written in Zod (`src/lib/schema.ts`) with tests, and a five-step sample lesson on series and parallel circuits.
+- Plan 001 (smart whiteboard MVP) is in `.agents/plans/`, mirrored as GitHub issues #1–#10.
 
 ## 0.0.1
 

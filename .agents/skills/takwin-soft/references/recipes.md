@@ -16,7 +16,7 @@ Skip for dialogs, settings forms, marketing sections alone.
 1. `Sidebar` (or `SidebarProvider` family) — width `--sidebar-width` (280px),
    collapsed `--sidebar-collapsed-width` (72px).
 2. Active nav item: `bg-primary-subtle` / `bg-primary/5`, text `text-[--primary-hover]`
-   or SA-700, plus a `before` pill at `start`: `h-6 w-[3px] rounded-full bg-primary`.
+   or TK-700, plus a `before` pill at `start`: `h-6 w-[3px] rounded-full bg-primary`.
 3. Fixed top bar: `h-[var(--topbar-height)]` (64px), `bg-card`,
    `border-b border-border/30`.
 4. Theme capsule (light/dark): `rounded-full bg-muted/50 border border-border/50`,

@@ -1,0 +1,176 @@
+---
+goal: A student asks a question and gets a spoken lesson that writes itself on a board, with the 3D circuit lab, inside the Takwin Soft app shell
+status: Planned
+risk: high
+date_created: 2026-12-02
+branch: feat/001-smart-whiteboard-mvp
+series:
+part:
+milestone: https://github.com/aboalrejalai/uep-labs/milestone/1
+---
+<!-- status: Planned | In progress | In review | Approved | Shipped | Completed | Deprecated | On Hold
+     The kickoff line runs this plan: the kickoff-implement skill builds it task by task, then invokes kickoff-review;
+     the kickoff-ship skill merges it once the owner says "اعتمد". Any agent working this plan uses those skills. -->
+
+
+# Smart whiteboard MVP (Shiraa 2026)
+
+## Overview
+**Now:** The repo has docs only: the idea (MA-L-005), the sample lesson JSON and the planned folder tree. No app.
+**After:** A Next.js web app with the Takwin club's sidebar and header. A student types a question (or uploads a book page) and picks a stage. The app plays a lesson: a voice speaks, and the board writes headings, notes and formulas in step with it. When the lesson needs it, the screen splits and the 3D circuit lab shows series or parallel. A "predict before you try" question checks understanding.
+**For the owner:** You will open one link, type "اشرح لي التوالي والتوازي", and watch the board write while it talks, then turn the 3D circuit. The same question a second time opens at once from the cache. Everything runs on your Mac.
+
+### The Problem
+Students read static book pages and cannot see what a circuit does. Video lessons cost a lot to make and cannot answer a new question. The app turns any question into a short, narrated board lesson, built from JSON, so it is cheap, fast and works for every question. The hackathon needs one complete scenario working by 4 Dec 2026, with numbers for the evaluation form.
+
+### Goals
+- One full scenario works end to end: question → narrated board → 3D circuit lab → checkpoint.
+- A new lesson is ready in under 8 seconds, and a cached lesson in under 1 second.
+- The lesson JSON plus its audio is under 500 KB.
+- Writing on the board ends with its sentence (sync ≥ 95%), and no two board elements overlap.
+- A script runs 10–20 test questions and reports pass/fail and timings for form W04.
+
+### Non-Goals
+- Accounts, login, plans, quotas or payments.
+- Live voice mode, voice questions (speech to text) or follow-up chat. The "stop and ask" button is a stretch goal, not in this plan.
+- The conic sections and molecules labs.
+- The interactive digital book (UEP issue #1012).
+- Mobile apps. The web app must work on a phone browser.
+
+## 1. Requirements and constraints
+- **REQ-001**: The model returns strict JSON that matches `src/lib/schema.ts` (Zod). Invalid output is retried once, then shown as a clear error, never drawn broken.
+- **REQ-002**: The model never returns x/y or SVG. `layoutEngine.ts` places every element, right to left.
+- **REQ-003**: Each step's audio duration drives its drawing time.
+- **REQ-004**: Same normalized question + stage returns the cached lesson without calling Gemini.
+- **CON-005**: Everything runs locally for the hackathon (demo, photos, video). No Supabase, no database, no hosting.
+- **CON-001**: The Gemini key stays on the server (route handler only). It is never in client code or `NEXT_PUBLIC_*`.
+- **CON-002**: UI is upstream shadcn/ui with the Takwin Soft skill (`.agents/skills/takwin-soft`): teal `#037272`, IBM Plex Sans Arabic, lucide icons, RTL. The sidebar and header are copied from the Takwin club app (`~/Desktop/Project/Takwin/components/app-sidebar.tsx`, `site-header.tsx`, `nav-main.tsx`, `nav-user.tsx`, `components/ui/sidebar.tsx`), with react-router links swapped for `next/link`.
+- **CON-003**: No new features after 2 Dec end of day; 3–4 Dec are fixes, tests, the video and the forms.
+- **CON-004**: Every change set bumps the version (0.0.2, …) and adds a CHANGELOG entry in the same commit.
+
+### Critical User Journeys
+- **CUJ-1: Ask and learn**: Given the home page; When the student types "اشرح لي التوالي والتوازي" and picks "ثانوي"; Then within 8 s the session page plays step 1 with voice, and the heading writes itself as the sentence is spoken.
+- **CUJ-2: See it in 3D**: Given a step with `summon_3d`; When it plays; Then the screen splits (a bottom panel on mobile) and the circuit shows the right mode with current moving and the named parts highlighted.
+- **CUJ-3: Predict first**: Given a step with `checkpoint`; When it plays; Then playback pauses on the question, and the explanation shows only after the student answers.
+- **CUJ-4: Cache hit**: Given a lesson was made before; When the same question is asked again; Then the lesson opens in under 1 s with no Gemini call.
+
+## 2. Decisions
+- **D1**: Next.js 16 (App Router, current stable 16.5) + React 19.3, not Next.js 15 as CLAUDE.md said. The owner asked for the newest Next.js and React. Rejected: Vite SPA like Takwin, because the owner wants SEO and server routes for the key.
+- **D2**: Text model `gemini-3.5-flash-lite` ($0.30 in / $2.50 out per 1M tokens, structured JSON and image input supported; Google names it for new projects). Rejected: `gemini-3.1-flash-lite` (cheaper but older), `gemini-3.8-flash` (3× the price, slower).
+- **D3**: Voice `gemini-3.8-flash-lite-tts` (Standard Arabic supported; $0.50 in / $6.00 out per 1M tokens until 31 Dec 2026). One clip per step, generated in parallel. Rejected: ElevenLabs (paid key, cost), browser speech (bad Arabic, no duration up front).
+- **D4**: Use the official `@google/genai` SDK, checked against the current docs in TASK-005.
+- **D5**: Takwin Soft replaces Saudi Soft in this repo, so UEP Labs does not look like the owner's other projects.
+- **D6**: Cache on local disk: `.cache/lessons/<hash>.json` for the lesson and `public/audio/<hash>/<step>.wav` for the clips (both git-ignored). The owner said no Supabase or database for now. Rejected: Supabase (not needed for a local demo; can come later behind the same `cache.ts` interface).
+- **D7**: Reverse engineering Knowunity is not needed. The mechanism is already clear and written in UEP issue #1011: a text model returns a JSON script, and the front end performs it.
+
+### Technical Plan
+```
+page.tsx (question + stage) ──POST──▶ api/explain/route.ts
+                                        │ hash(normalize(q)+stage)
+                                        ├─ hit ─▶ .cache/lessons ─▶ lesson JSON
+                                        └─ miss ─▶ Gemini 3.5 Flash-Lite (JSON schema)
+                                                   ─▶ Zod parse (retry once)
+                                                   ─▶ TTS per step (parallel) ─▶ public/audio
+                                                   ─▶ save to .cache ─▶ lesson JSON
+session/[id]/page.tsx ─▶ SmartBoard: for each step
+     audio.play() → duration → ArabicRevealText / RoughCanvas / MathBlock (timed)
+     summon_3d → LabStage(CircuitLab3D mode, highlight_parts, animate_current)
+     checkpoint → CheckpointModal (pause until answered)
+layoutEngine(pattern, width) → positions for every board action
+```
+State owner: the lesson JSON (server) is the only source. The client keeps only the playback index and the checkpoint answer.
+
+## 3. Dependencies
+- **DEP-001**: next 16.5, react 19.3, tailwindcss 4, shadcn/ui (TASK-001)
+- **DEP-002**: zod 4, @google/genai (TASK-002, TASK-005)
+- **DEP-003**: roughjs, katex, motion (TASK-003, TASK-004)
+- **DEP-004**: three, @react-three/fiber 9, @react-three/drei 10 (TASK-008)
+- **DEP-005**: `GEMINI_API_KEY` from the owner in `.env.local`
+
+## 4. Tasks
+
+### Phase 1: App shell and contract
+- [x] TASK-001 [US1] #1: Next.js 16 app with Takwin Soft theme and the Takwin sidebar and header
+  - Done: `bun dev` shows the RTL shell with the Takwin sidebar (logo block "UEP Labs", items: سؤال جديد، دروسي) and header (trigger + breadcrumb); light and dark both use teal `#037272`
+  - Check: `bun run build` → pass; open `/` in the browser → sidebar on the right, IBM Plex Sans Arabic, teal primary
+  - Files: `package.json`, `src/app/layout.tsx`, `src/app/globals.css`, `components.json`, `src/components/app-sidebar.tsx`, `src/components/site-header.tsx`, `src/components/nav-main.tsx`, `src/components/ui/**`, `CLAUDE.md`, `CHANGELOG.md`
+- [ ] TASK-002 [US1] #2: Lesson contract in Zod matching `docs/schema/lesson-schema.txt`
+  - Done: the sample JSON parses; a lesson with x/y or an unknown action type fails
+  - Check: `bun test src/lib/schema.test.ts` → pass
+  - Files: `src/lib/schema.ts`, `src/lib/schema.test.ts`, `src/lib/fixtures/series-parallel.json`
+- Checkpoint: `bun run build && bun test` pass. Owner: open the link and see the Takwin shell in UEP Labs.
+
+### Phase 2: The board plays a fixed lesson
+- [ ] TASK-003 [US1] #3: Layout engine and board pieces (heading, badge_pair, formula, note, icon)
+  - Done: for each of the 4 layout patterns and widths 375/768/1280, no two element boxes overlap, all inside the board
+  - Check: `bun test src/lib/layoutEngine.test.ts` → pass
+  - Files: `src/lib/layoutEngine.ts`, `src/lib/layoutEngine.test.ts`, `src/lib/icons.ts`, `src/components/whiteboard/RoughCanvas.tsx`, `src/components/whiteboard/ArabicRevealText.tsx`, `src/components/whiteboard/MathBlock.tsx`
+- [ ] TASK-004 [US1] #4: SmartBoard plays steps with audio-timed drawing and the checkpoint
+  - Done: the fixture lesson plays in order; each step's drawing ends within 5% of its audio end; checkpoint pauses until answered; play/pause/replay work
+  - Check: open `/session/demo` (fixture with a local test audio) in the browser → steps play in order; `bun test src/components/whiteboard/timing.test.ts` → pass
+  - Files: `src/components/whiteboard/SmartBoard.tsx`, `src/components/whiteboard/CheckpointModal.tsx`, `src/components/whiteboard/timing.ts`, `src/components/whiteboard/timing.test.ts`, `src/app/session/[id]/page.tsx`, `public/demo/*`
+- Checkpoint: `bun test` pass. Owner: open `/session/demo` and watch the board write the circuit lesson.
+
+### Phase 3: Real lessons from Gemini
+- [ ] TASK-005 (high) [US1] #5: `/api/explain` calls Gemini with the JSON schema, validates, and makes one TTS clip per step
+  - Done: a question returns a valid lesson with an audio URL and real `duration_ms` per step; the key never reaches the browser; bad JSON retried once then a 502 with an Arabic message
+  - Check: `curl -s -X POST localhost:3000/api/explain -d '{"question":"اشرح لي التوالي والتوازي","stage":"secondary"}' | bun scripts/check-lesson.ts` → valid, N steps, total seconds; `grep -r GEMINI .next/static` → nothing
+  - Files: `src/app/api/explain/route.ts`, `src/lib/gemini.ts`, `src/lib/prompt.ts`, `src/lib/tts.ts`, `scripts/check-lesson.ts`, `.env.example`
+  - Risk: a leaked key costs the owner money; a wrong prompt gives every student wrong physics
+- [ ] TASK-006 [US1] #6: Local disk cache for lessons and audio
+  - Done: second identical request returns in < 1 s with `"cached":true` and makes no Gemini call; cache files are git-ignored
+  - Check: run the TASK-005 curl twice → second has `"cached":true` and < 1000 ms; `git status --short` shows no `.cache` or `public/audio` files
+  - Files: `src/lib/cache.ts`, `src/app/api/explain/route.ts`, `.gitignore`
+- [ ] TASK-007 [US1] #7: Home page: question box, stage picker, book-page photo upload, loading state
+  - Done: submit goes to `/session/<id>` and plays; photo upload sends the image to the route as input; errors show in Arabic
+  - Check: in the browser, ask the CUJ-1 question → session plays within 8 s
+  - Files: `src/app/page.tsx`, `src/app/session/[id]/page.tsx`, `src/components/ask-form.tsx`
+- Checkpoint: CUJ-1 and CUJ-4 pass in the browser. Owner: ask any question and hear the lesson. Owner Review before the next phase (voice quality and Arabic tone).
+
+### Phase 4: 3D circuit lab
+- [ ] TASK-008 [US2] #8: CircuitLab3D (series/parallel, highlight, moving current, switch and voltage controls) in a split screen
+  - Done: a `summon_3d` step splits the screen (bottom sheet under 768 px); mode, highlight_parts and animate_current follow the JSON; switch off stops the current; in series removing bulb 1 turns bulb 2 off, in parallel it stays on
+  - Check: open `/session/demo` → step 2 shows the series circuit; `/lab/circuit?mode=parallel` → parallel; `bun run build` → pass
+  - Files: `src/components/labs3d/LabStage.tsx`, `src/components/labs3d/CircuitLab3D.tsx`, `src/components/whiteboard/SmartBoard.tsx`, `src/app/lab/circuit/page.tsx`
+- Checkpoint: CUJ-2 and CUJ-3 pass. Owner: watch the full scenario on laptop and phone.
+
+### Phase 5: Evidence for the forms
+- [ ] TASK-009 [US3] #9: Test runner: 15 questions (normal, edge, failure) → pass/fail, time, size, sync
+  - Done: writes `docs/eval/results.md` with one row per case and the totals (success %, median time, max size)
+  - Check: `bun scripts/eval.ts` → `docs/eval/results.md` exists with 15 rows
+  - Files: `scripts/eval.ts`, `docs/eval/cases.json`, `docs/eval/results.md`
+- [ ] TASK-010 [US3] #10: Local release 0.0.x with real commands in the docs
+  - Done: `bun run build && bun start` serves CUJ-1 locally; README and CLAUDE.md list the real commands; CHANGELOG entry
+  - Check: `bun run build` → pass; open `localhost:3000` → CUJ-1 passes
+  - Files: `README.md`, `CHANGELOG.md`, `CLAUDE.md`, `package.json`
+- Checkpoint: eval results exist and the local build works. Owner: record the video locally and use the results for the W03/W04 forms.
+
+## 6. Risks
+| ID | Risk | Impact | Mitigation |
+|----|------|--------|------------|
+| RISK-001 | Gemini TTS is slow for 6–8 steps and breaks the 8 s target | High | Run TTS in parallel; start playback when step 1's audio is ready |
+| RISK-002 | Model gives wrong physics | High | Prompt pins the stage and the book wording; eval cases check key facts |
+| RISK-003 | Arabic handwriting reveal looks cut on connected letters | Med | v1 uses a clip mask right to left over whole words, not per letter |
+| RISK-004 | Two days are not enough | High | Phases ship in order; Phase 4 can use a simpler 2D fallback if 3D slips |
+| ASM-001 | Model IDs and prices are as read on 2026-12-02 from aistudio.google.com/docs | | TASK-005 checks the docs again |
+
+### Non-Functional Requirements
+- **Security and privacy**: no accounts, no personal data. Gemini key server-only, in `.env.local`.
+- **Performance**: new lesson < 8 s, cached < 1 s, lesson + audio < 500 KB.
+- **Rollout and rollback**: local only; revert the commit.
+
+## 8. Rollback
+- Revert the merge commit. The app is new, so nothing else depends on it. Delete `.cache/` and `public/audio/`.
+
+## 8.5 Plan Review
+Plan review: not run (deadline is 4 Dec 2026; owner reviews the summary directly)
+
+## 9. Implementation Log
+- TASK-001 · #1 · `bun run build` → pass (routes / and /_not-found) · browser localhost:3000 → Takwin shell, sidebar right, teal primary, no console errors on a fresh load · evidence: none saved · deviation: the shell is light only, as Takwin is light only (plan said light and dark); the Takwin skill swap (`.agents/skills/takwin-soft`, `.claude/skills/takwin-soft`, removal of saudi-soft) and `.claude/launch.json`, `.gitignore` are in this commit; sidebar state now loads after hydration to avoid an SSR mismatch
+
+## 10. Review
+
+## 11. Approval
+- Plan: approved (2026-12-02), with the change: local only, no Supabase or database
+
+## 12. Ship

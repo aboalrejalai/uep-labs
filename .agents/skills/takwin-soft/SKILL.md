@@ -1,22 +1,23 @@
 ---
-name: saudi-soft
+name: takwin-soft
 description: >
-  Builds complete React apps with upstream shadcn/ui under the Saudi Soft
-  identity — SA green (#1B8354), IBM Plex Sans Arabic, lucide icons, 10/12px
+  Builds complete React apps with upstream shadcn/ui under the Takwin Soft
+  identity — Takwin teal (#037272), IBM Plex Sans Arabic, lucide icons, 10/12px
   radius, RTL, light/dark tokens, Soft app shell and KPI/hub card recipes.
   Covers init, add, search, compose, theme, forms, charts, dashboards, and
-  chat UI. Use when the user mentions Saudi Soft, Soft theme, Saudi green
-  branding on shadcn, studio/portfolio/SaaS with Soft colors, RTL Arabic UI,
-  Soft sidebar/dashboard, or asks to scaffold a Soft project. Self-contained:
+  chat UI. Use when the user mentions Takwin Soft, Soft theme, Takwin / تكوين
+  colors or Takwin teal branding on shadcn (النادي الثقافي), studio/portfolio/SaaS
+  with Soft colors, RTL Arabic UI with Takwin branding, Soft sidebar/dashboard,
+  or asks to scaffold a Soft project. Self-contained:
   does not require any other skill folder.
 user-invocable: true
 allowed-tools: Bash(npx shadcn@latest *), Bash(pnpm dlx shadcn@latest *), Bash(bunx --bun shadcn@latest *)
 ---
 
-# Saudi Soft
+# Takwin Soft
 
 Self-contained skill: **upstream shadcn/ui** + Soft identity (theme, typography,
-radius, lucide, RTL, dark mode). Copy this entire `saudi-soft/` folder into any
+radius, lucide, RTL, dark mode). Copy this entire `takwin-soft/` folder into any
 project and use it alone — no other skill dependencies.
 
 > **IMPORTANT:** Run CLI via the project's package runner: `npx shadcn@latest`,
@@ -25,8 +26,8 @@ project and use it alone — no other skill dependencies.
 Skill scripts (evaluate / apply theme) live next to this file:
 
 ```bash
-node path/to/saudi-soft/scripts/evaluate-project.js
-node path/to/saudi-soft/scripts/apply-theme.js
+node path/to/takwin-soft/scripts/evaluate-project.js
+node path/to/takwin-soft/scripts/apply-theme.js
 ```
 
 ---
@@ -47,7 +48,7 @@ Full tables: [`references/identity.md`](./references/identity.md). Theme file:
 [`references/theme-bridge.css`](./references/theme-bridge.css). Apply via
 [`customization.md`](./customization.md).
 
-- **Primary:** `#1B8354` (hover `#166A45`) via CSS variables — never `bg-green-*`
+- **Primary:** `#037272` (hover `#085C5C`) via CSS variables — never `bg-teal-*`
 - **Radius:** controls ≈ 10px, cards/dialogs ≈ 12px
 - **Font:** IBM Plex Sans Arabic 400–700 as `--font-sans`
 - **Icons:** `lucide-react` only (`iconLibrary: lucide`) → [`rules/icons.md`](./rules/icons.md)
@@ -65,7 +66,7 @@ Composition recipes: [`references/recipes.md`](./references/recipes.md).
 ## Evaluate first
 
 ```bash
-node path/to/saudi-soft/scripts/evaluate-project.js
+node path/to/takwin-soft/scripts/evaluate-project.js
 ```
 
 | Mode | When | Action |
@@ -96,7 +97,7 @@ Later brand-color changes: [`references/rebrand.md`](./references/rebrand.md)
 1. Scaffold Vite + React (or Next.js) with **Tailwind v4**.
 2. `npx shadcn@latest init` (prefer `--rtl`). Confirm `"iconLibrary": "lucide"`.
 3. `npm install lucide-react` if missing.
-4. `node path/to/saudi-soft/scripts/apply-theme.js`
+4. `node path/to/takwin-soft/scripts/apply-theme.js`
 5. Load IBM Plex Sans Arabic; set `lang` / `dir` for Arabic.
 6. Wire `.dark` via `ThemeProvider` (`attribute="class"`) or SPA toggle.
 7. If the ask is an **app with navigation / dashboard**, follow the **app shell**
@@ -151,7 +152,7 @@ Always enforced. Incorrect/Correct pairs in the linked files.
 ### Styling & Tailwind → [rules/styling.md](./rules/styling.md)
 
 - **`className` = layout + Soft identity exceptions** (tints, Soft gradients,
-  `CardTitle text-base`, KPI lift). Never `bg-green-*` / hex / brand `dark:`.
+  `CardTitle text-base`, KPI lift). Never `bg-teal-*` / hex / brand `dark:`.
 - **No `space-x-*` / `space-y-*`.** Use `flex` + `gap-*`.
 - **Use `size-*` when width = height.**
 - **Use `truncate` shorthand.**
@@ -290,11 +291,11 @@ Full field reference: [cli.md — `info`](./cli.md).
 ```bash
 # New app
 npx shadcn@latest init --name my-app --template vite --rtl
-node path/to/saudi-soft/scripts/apply-theme.js
+node path/to/takwin-soft/scripts/apply-theme.js
 
 # Existing
 npx shadcn@latest init --rtl
-node path/to/saudi-soft/scripts/apply-theme.js
+node path/to/takwin-soft/scripts/apply-theme.js
 
 # Components
 npx shadcn@latest add button card dialog chart
@@ -304,8 +305,8 @@ npx shadcn@latest add button --dry-run
 npx shadcn@latest add button --diff button.tsx
 
 # Soft helpers
-node path/to/saudi-soft/scripts/evaluate-project.js
-node path/to/saudi-soft/scripts/apply-theme.js [optional-css-path]
+node path/to/takwin-soft/scripts/evaluate-project.js
+node path/to/takwin-soft/scripts/apply-theme.js [optional-css-path]
 ```
 
 ---

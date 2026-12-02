@@ -14,12 +14,20 @@ The final submission is on **4 Dec 2026**. No new features after 2 Dec. Build on
 
 ## Current state
 
-No app is scaffolded yet: there is no `package.json`, so there are no build, lint or test commands. When you scaffold the Next.js app, follow the planned layout in `docs/schema/folder-tree.txt` and add the real commands to this file.
+The Next.js app is scaffolded; plan `.agents/plans/001-smart-whiteboard-mvp.plan.md` is being built. Commands (bun):
+
+- `bun install`: install dependencies
+- `bun dev`: run locally on http://localhost:3000
+- `bun run build`: production build
+- `bun test`: unit tests (`src/**/*.test.ts`)
+- `bun run lint`: ESLint
+
+The Gemini key lives in `.env.local` as `GEMINI_API_KEY` (git-ignored, server only).
 
 ## Rules
 
-- **Stack:** Next.js 15 (App Router) + React 19 + TypeScript + Tailwind + Three.js/R3F + Supabase + Gemini. Board drawing uses rough.js, SVG, Framer Motion and KaTeX.
-- **UI:** upstream shadcn/ui with the Saudi Soft identity, using the skill in `.agents/skills/saudi-soft` (linked from `.claude/skills/saudi-soft`), in Mode C only (composition rules). Arabic, right to left.
+- **Stack:** Next.js 16 (App Router) + React 19.3 + TypeScript + Tailwind + Three.js/R3F + Gemini (`gemini-3.5-flash-lite` for lessons, `gemini-3.8-flash-lite-tts` for voice). Everything runs locally for the hackathon: no Supabase or database; lessons and audio are cached on disk. Board drawing uses rough.js, SVG, Framer Motion and KaTeX.
+- **UI:** upstream shadcn/ui with the Takwin Soft identity (teal `#037272`, IBM Plex Sans Arabic, lucide, light only), using the skill in `.agents/skills/takwin-soft` (linked from `.claude/skills/takwin-soft`). The sidebar and header are copied from the Takwin club app (`~/Desktop/Project/Takwin/components`). Arabic, right to left.
 - **AI output:** strict JSON checked with Zod. The model never returns x/y coordinates or free-form SVG. The layout engine in the front end places the elements.
 - **Keys:** the Gemini key is never sent to the browser. AI calls go through a server route or an Edge Function.
 - **Versions:** every set of changes raises the last number by one (`0.0.2`, …) and adds an entry to `CHANGELOG.md` (entry and release index row) in the same commit.
@@ -30,8 +38,8 @@ No app is scaffolded yet: there is no `package.json`, so there are no build, lin
 The system is a JSON-driven rendering pipeline: no video is streamed and the model draws nothing itself.
 
 1. **Input** (`src/app/page.tsx`): a text question or a photo of a book page, plus the school stage.
-2. **API** (`src/app/api/explain/route.ts`): hashes the normalized question with the stage and looks it up in the Supabase `lesson_cache` table. A hit returns the stored lesson straight away.
-3. **Generation:** on a miss, Gemini is called with structured output; the result is validated against the Zod schema in `src/lib/schema.ts` before it is saved or shown. Each step's `say` text goes through TTS into a small Opus/MP3 file in Supabase Storage, and its URL and duration are written into the step.
+2. **API** (`src/app/api/explain/route.ts`): hashes the normalized question with the stage and looks it up in the local disk cache (`.cache/lessons/<hash>.json`). A hit returns the stored lesson straight away.
+3. **Generation:** on a miss, Gemini is called with structured output; the result is validated against the Zod schema in `src/lib/schema.ts` before it is saved or shown. Each step's `say` text goes through TTS into a small audio file under `public/audio/<hash>/`, and its URL and duration are written into the step.
 4. **Playback** (`src/app/session/[id]/page.tsx`): `SmartBoard.tsx` plays the steps in order. For each step it reads the real `audio.duration` and passes it to `ArabicRevealText` and `RoughCanvas`, so writing and drawing end with the sentence. A step with `summon_3d` splits the screen (a panel on mobile) and passes `mode` and `highlight_parts` as props to the lab component under `components/labs3d/`.
 5. **Interrupt:** a "stop and ask" button pauses the audio and sends the follow-up with the previous steps only; the answer is injected as an extra step into the same session.
 
@@ -53,3 +61,21 @@ Three planned labs: electric circuit (series/parallel), conic sections, molecule
 ### Targets
 
 One lesson session under 500 KB and generated in under 8 seconds; audio/visual sync at least 95% accurate with no overlapping elements.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

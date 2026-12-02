@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "uep-labs", "runtimeExecutable": "bun", "runtimeArgs": ["run", "dev"], "port": 3000 }
+  ]
+}

@@ -7,3 +7,9 @@ dist/
 .DS_Store
 *.log
 .vercel
+
+# Local lesson cache and generated audio
+.cache/
+public/audio/
+*.tsbuildinfo
+next-env.d.ts

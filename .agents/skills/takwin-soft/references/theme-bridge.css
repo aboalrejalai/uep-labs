@@ -1,10 +1,10 @@
 /* ============================================================
-   saudi-soft-theme — shadcn semantic bridge (Tailwind v4)
-   Soft identity: Saudi green (SA), IBM Plex Sans Arabic,
+   takwin-soft-theme — shadcn semantic bridge (Tailwind v4)
+   Soft identity: Takwin teal (TK), IBM Plex Sans Arabic,
    8/10/12 radius, RTL-ready, light + .dark token rollover.
    ============================================================ */
 
-/* # saudi-soft-theme:start */
+/* # takwin-soft-theme:start */
 
 @custom-variant dark (&:is(.dark *));
 
@@ -87,17 +87,17 @@
   --sidebar-collapsed-width: 72px;
   --topbar-height: 64px;
 
-  /* SA scale (active steps) */
-  --sa-50: #f3fcf6;
-  --sa-100: #dff6e7;
-  --sa-200: #b8eacb;
-  --sa-300: #88d8ad;
-  --sa-400: #54c08a;
-  --sa-500: #25935f;
-  --sa-600: #1b8354;
-  --sa-700: #166a45;
-  --sa-800: #14573a;
-  --sa-900: #104631;
+  /* Takwin scale (active steps) */
+  --tk-50: #f2fbfa;
+  --tk-100: #ddf3f2;
+  --tk-200: #b5e3e2;
+  --tk-300: #85cdce;
+  --tk-400: #4fb2b3;
+  --tk-500: #128382;
+  --tk-600: #037272;
+  --tk-700: #085c5c;
+  --tk-800: #0c4b4c;
+  --tk-900: #0e3c3e;
 
   /* Neutrals */
   --gray-0: #ffffff;
@@ -113,7 +113,7 @@
   --gray-950: #0d121c;
 
   /* shadcn semantic → Soft identity */
-  --background: var(--gray-25);
+  --background: #f3f3e7;
   --foreground: var(--gray-950);
 
   --card: var(--gray-0);
@@ -122,42 +122,42 @@
   --popover: var(--gray-0);
   --popover-foreground: var(--gray-950);
 
-  --primary: var(--sa-600);
+  --primary: var(--tk-600);
   --primary-foreground: #ffffff;
 
-  --secondary: var(--sa-700);
+  --secondary: #1ca091;
   --secondary-foreground: #ffffff;
 
   --muted: var(--gray-100);
   --muted-foreground: var(--gray-600);
 
-  --accent: var(--sa-500);
-  --accent-foreground: #ffffff;
+  --accent: #dde4b9;
+  --accent-foreground: var(--tk-900);
 
-  --destructive: #d92d20;
+  --destructive: #f2406a;
   --destructive-foreground: #ffffff;
 
   --border: var(--gray-200);
   --input: var(--gray-200);
-  --ring: var(--sa-600);
+  --ring: var(--tk-600);
 
   /* Base radius = lg (12px); md/sm derived via @theme */
   --radius: 0.75rem;
 
   --sidebar: var(--gray-0);
   --sidebar-foreground: var(--gray-900);
-  --sidebar-primary: var(--sa-600);
+  --sidebar-primary: var(--tk-600);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--sa-50);
-  --sidebar-accent-foreground: var(--sa-700);
+  --sidebar-accent: var(--tk-50);
+  --sidebar-accent-foreground: var(--tk-700);
   --sidebar-border: var(--gray-200);
-  --sidebar-ring: var(--sa-600);
+  --sidebar-ring: var(--tk-600);
 
-  --chart-1: var(--sa-600);
-  --chart-2: var(--sa-400);
-  --chart-3: var(--sa-800);
-  --chart-4: var(--sa-300);
-  --chart-5: var(--sa-500);
+  --chart-1: var(--tk-600);
+  --chart-2: var(--tk-400);
+  --chart-3: var(--tk-800);
+  --chart-4: var(--tk-300);
+  --chart-5: var(--tk-500);
 
   --success: #079455;
   --warning: #dc6803;
@@ -170,14 +170,14 @@
   --status-success-border: #abefc6;
   --status-warning-bg: #fffaeb;
   --status-warning-border: #fedf89;
-  --status-error-bg: #fef3f2;
-  --status-error-border: #fecdca;
+  --status-error-bg: #fef3f4;
+  --status-error-border: #fdccd6;
   --status-info-bg: #eff8ff;
   --status-info-border: #b2ddff;
 
-  --primary-hover: var(--sa-700);
-  --primary-active: var(--sa-800);
-  --primary-subtle: var(--sa-50);
+  --primary-hover: var(--tk-700);
+  --primary-active: var(--tk-800);
+  --primary-subtle: var(--tk-50);
   --label: var(--gray-700);
 
   --font-sans-soft: "IBM Plex Sans Arabic", "Work Sans", ui-sans-serif, system-ui,
@@ -194,28 +194,28 @@
   --soft-shadow-e5: 0 20px 24px -4px rgb(16 24 40 / 0.08), 0 8px 8px -4px rgb(16 24 40 / 0.03);
   --soft-shadow-e6: 0 24px 48px -12px rgb(16 24 40 / 0.18);
 
-  /* Derived from SA ladder — rebrand by replacing --sa-* only */
-  --gradient-1: linear-gradient(90deg, var(--sa-600) 0%, var(--sa-500) 100%);
-  --gradient-2: linear-gradient(45deg, var(--sa-700) 0%, var(--sa-600) 100%);
+  /* Derived from Takwin ladder — rebrand by replacing --tk-* only */
+  --gradient-1: linear-gradient(90deg, var(--tk-600) 0%, var(--tk-500) 100%);
+  --gradient-2: linear-gradient(45deg, var(--tk-700) 0%, var(--tk-600) 100%);
   --gradient-primary: var(--gradient-2);
   --gradient-mesh:
-    radial-gradient(at 40% 20%, color-mix(in srgb, var(--sa-600) 12%, transparent) 0px, transparent 50%),
-    radial-gradient(at 80% 0%, color-mix(in srgb, var(--sa-400) 10%, transparent) 0px, transparent 50%),
-    radial-gradient(at 0% 50%, color-mix(in srgb, var(--sa-800) 8%, transparent) 0px, transparent 50%);
+    radial-gradient(at 40% 20%, color-mix(in srgb, var(--tk-600) 12%, transparent) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, color-mix(in srgb, var(--tk-400) 10%, transparent) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, color-mix(in srgb, var(--tk-800) 8%, transparent) 0px, transparent 50%);
 }
 
 .dark {
-  /* SA lift for contrast on dark surfaces */
-  --sa-50: #0c1f16;
-  --sa-100: #0f2a1c;
-  --sa-200: #14573a;
-  --sa-300: #1b8354;
-  --sa-400: #25935f;
-  --sa-500: #3dba78;
-  --sa-600: #3daf6e;
-  --sa-700: #2f8f5a;
-  --sa-800: #1f6b42;
-  --sa-900: #88d8ad;
+  /* Takwin lift for contrast on dark surfaces */
+  --tk-50: #091a1a;
+  --tk-100: #0a2424;
+  --tk-200: #0c4b4c;
+  --tk-300: #037272;
+  --tk-400: #128382;
+  --tk-500: #2daca9;
+  --tk-600: #27a19c;
+  --tk-700: #187f7c;
+  --tk-800: #0a5d5b;
+  --tk-900: #85cdce;
 
   /* Gray invert */
   --gray-0: #0b1220;
@@ -239,39 +239,39 @@
   --popover: var(--gray-0);
   --popover-foreground: var(--gray-950);
 
-  --primary: var(--sa-600);
+  --primary: var(--tk-600);
   --primary-foreground: #0b1220;
 
-  --secondary: var(--sa-700);
+  --secondary: #1cc9b0;
   --secondary-foreground: #ffffff;
 
   --muted: var(--gray-100);
   --muted-foreground: var(--gray-600);
 
-  --accent: var(--sa-500);
+  --accent: #dde4b9;
   --accent-foreground: #0b1220;
 
-  --destructive: #f04438;
+  --destructive: #ff6382;
   --destructive-foreground: #ffffff;
 
   --border: var(--gray-200);
   --input: var(--gray-200);
-  --ring: var(--sa-600);
+  --ring: var(--tk-600);
 
   --sidebar: var(--gray-0);
   --sidebar-foreground: var(--gray-900);
-  --sidebar-primary: var(--sa-600);
+  --sidebar-primary: var(--tk-600);
   --sidebar-primary-foreground: #0b1220;
-  --sidebar-accent: var(--sa-50);
-  --sidebar-accent-foreground: var(--sa-900);
+  --sidebar-accent: var(--tk-50);
+  --sidebar-accent-foreground: var(--tk-900);
   --sidebar-border: var(--gray-200);
-  --sidebar-ring: var(--sa-600);
+  --sidebar-ring: var(--tk-600);
 
-  --chart-1: var(--sa-600);
-  --chart-2: var(--sa-400);
-  --chart-3: var(--sa-300);
-  --chart-4: var(--sa-500);
-  --chart-5: var(--sa-700);
+  --chart-1: var(--tk-600);
+  --chart-2: var(--tk-400);
+  --chart-3: var(--tk-300);
+  --chart-4: var(--tk-500);
+  --chart-5: var(--tk-700);
 
   --success: #47cd89;
   --warning: #fdb022;
@@ -280,17 +280,17 @@
   --status-warning: var(--warning);
   --status-info: var(--info);
 
-  --primary-hover: var(--sa-500);
-  --primary-active: var(--sa-700);
-  --primary-subtle: var(--sa-50);
+  --primary-hover: var(--tk-500);
+  --primary-active: var(--tk-700);
+  --primary-subtle: var(--tk-50);
   --label: var(--gray-700);
 
   --status-success-bg: rgb(7 148 85 / 0.15);
   --status-success-border: rgb(71 205 137 / 0.4);
   --status-warning-bg: rgb(220 104 3 / 0.15);
   --status-warning-border: rgb(253 176 34 / 0.4);
-  --status-error-bg: rgb(240 68 56 / 0.15);
-  --status-error-border: rgb(240 68 56 / 0.4);
+  --status-error-bg: rgb(255 99 130 / 0.15);
+  --status-error-border: rgb(255 99 130 / 0.4);
   --status-info-bg: rgb(21 112 239 / 0.15);
   --status-info-border: rgb(83 176 253 / 0.4);
 
@@ -334,4 +334,4 @@
   }
 }
 
-/* # saudi-soft-theme:end */
+/* # takwin-soft-theme:end */

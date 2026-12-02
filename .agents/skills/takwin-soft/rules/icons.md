@@ -1,6 +1,6 @@
 # Icons
 
-**Saudi Soft always uses `lucide-react`.** Set `components.json` → `"iconLibrary": "lucide"`. Import icons from `lucide-react` only. Do not use tabler, hugeicons, phosphor, or other icon libraries unless the user explicitly overrides Soft.
+**Takwin Soft always uses `lucide-react`.** Set `components.json` → `"iconLibrary": "lucide"`. Import icons from `lucide-react` only. Do not use tabler, hugeicons, phosphor, or other icon libraries unless the user explicitly overrides Soft.
 
 ```tsx
 import { SearchIcon, CheckIcon } from "lucide-react"

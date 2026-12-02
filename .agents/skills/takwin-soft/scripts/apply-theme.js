@@ -1,10 +1,10 @@
 // Injects or replaces the Soft theme bridge into the project's CSS file.
-// Usage: node skills/saudi-soft/scripts/apply-theme.js [optional-css-path]
+// Usage: node skills/takwin-soft/scripts/apply-theme.js [optional-css-path]
 const fs = require("fs")
 const path = require("path")
 
-const START = "/* # saudi-soft-theme:start */"
-const END = "/* # saudi-soft-theme:end */"
+const START = "/* # takwin-soft-theme:start */"
+const END = "/* # takwin-soft-theme:end */"
 
 function readJson(p) {
   try {
@@ -66,7 +66,7 @@ function applyTheme() {
     console.log(`Updated Soft theme block in ${path.relative(root, cssPath)}`)
   } else if (startIdx !== -1 || endIdx !== -1) {
     throw new Error(
-      "Broken saudi-soft-theme markers (start/end mismatch). Fix manually, then re-run."
+      "Broken takwin-soft-theme markers (start/end mismatch). Fix manually, then re-run."
     )
   } else {
     if (!css.endsWith("\n")) css += "\n"

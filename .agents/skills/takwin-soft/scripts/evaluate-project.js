@@ -110,7 +110,7 @@ function scanRawPalette(root) {
 function evaluateProject() {
   const root = process.cwd()
   console.log(
-    `${colors.cyan}${colors.bold}Saudi Soft — Project Environment Evaluator${colors.reset}\n`
+    `${colors.cyan}${colors.bold}Takwin Soft — Project Environment Evaluator${colors.reset}\n`
   )
 
   let score = 0
@@ -205,7 +205,7 @@ function evaluateProject() {
   let themeApplied = false
   for (const css of cssFiles) {
     const text = fs.readFileSync(css, "utf8")
-    if (text.includes("saudi-soft-theme:start") || text.includes("--sa-600")) {
+    if (text.includes("takwin-soft-theme:start") || text.includes("--tk-600")) {
       themeApplied = true
       checks.push(
         `${colors.green}✔ Soft theme markers found in ${path.relative(root, css)}${colors.reset}`

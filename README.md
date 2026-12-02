@@ -5,7 +5,7 @@ UEP Labs is team UEP Labs' entry in the **Shiraa 2026** hackathon (Education and
 ## How it works
 
 1. **Student input:** a question or an image, plus the school stage.
-2. **Cache:** if the same lesson was generated before, it comes back from `lesson_cache` in Supabase straight away and at almost no cost.
+2. **Cache:** if the same lesson was generated before, it comes back from the local disk cache (`.cache/lessons`) straight away and at almost no cost.
 3. **Generation:** Gemini returns a strict JSON lesson (`steps`, `say`, `board_actions`, `summon_3d`, `checkpoint`), checked with Zod. The model never returns x/y coordinates or free-form SVG.
 4. **Display:** the front end lays out the board for the screen size, right to left. It syncs the voice (TTS) with the drawing (rough.js) and calls up the 3D model (React Three Fiber) when needed.
 
@@ -14,10 +14,10 @@ Target: one lesson session under 500 KB, generated in under 8 seconds.
 ## Tech stack
 
 - **Framework:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS
-- **UI:** upstream shadcn/ui with the Saudi Soft identity; the skill is in `.agents/skills/saudi-soft`
+- **UI:** upstream shadcn/ui with the Takwin Soft identity; the skill is in `.agents/skills/takwin-soft`
 - **Board:** rough.js, SVG, Framer Motion, KaTeX
 - **3D:** Three.js and React Three Fiber
-- **Back end:** Supabase (lesson cache, storage, RLS)
+- **Back end:** Next.js route handler; lessons and audio cached on local disk (no database for the hackathon)
 - **AI:** Google Gemini (structured output) and TTS
 
 ## Files

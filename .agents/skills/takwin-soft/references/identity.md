@@ -1,33 +1,33 @@
 # Soft identity
 
-Saudi Soft visual identity — SA green, IBM Plex Sans Arabic, lucide, RTL, light/dark.
+Takwin Soft visual identity — Takwin teal, IBM Plex Sans Arabic, lucide, RTL, light/dark.
 
 ## Colors
 
 | Role | Light | Notes |
 |:---|:---|:---|
-| Primary | `#1B8354` | SA-600 |
-| Primary hover | `#166A45` | SA-700 |
-| Primary active | `#14573A` | SA-800 |
-| Primary subtle | `#F3FCF6` | SA-50 — nav active fill |
-| Canvas / background | `#FCFCFD` | |
+| Primary | `#037272` | TK-600 |
+| Primary hover | `#085C5C` | TK-700 |
+| Primary active | `#0C4B4C` | TK-800 |
+| Primary subtle | `#F2FBFA` | TK-50 — nav active fill |
+| Canvas / background | `#F3F3E7` | |
 | Surface / card | `#FFFFFF` | |
 | Border | `#E5E7EB` | Dividers often at 30% opacity |
 | Text | `#0D121C` | |
 | Label | `#384250` | gray-700 — form labels (`--label`) |
 | Muted text | `#4D5761` | |
-| Destructive | `#D92D20` | |
+| Destructive | `#F2406A` | |
 | Success | `#079455` | also `--status-success` |
 | Warning | `#DC6803` | also `--status-warning` |
 | Info | `#1570EF` | also `--status-info` |
 | Info soft bg | `#EFF8FF` | `--status-info-bg` |
-| Charts 1–5 | `#1B8354` `#54C08A` `#14573A` `#88D8AD` `#25935F` | All SA-derived |
+| Charts 1–5 | `#037272` `#4FB2B3` `#0C4B4C` `#85CDCE` `#128382` | All Takwin-derived |
 
-Prefer bridged utilities: `bg-primary`, `text-foreground`, `border-border`, `bg-success/10`, `bg-status-success/10`. Never `bg-green-600` or raw hex in className.
+Prefer bridged utilities: `bg-primary`, `text-foreground`, `border-border`, `bg-success/10`, `bg-status-success/10`. Never `bg-teal-600` or raw hex in className.
 
-The SA ladder (`--sa-50…900`) is Soft’s default brand scale. On an **explicit rebrand request**, replace those hex values (light + `.dark`); `--primary`, charts, and Soft gradients are derived from the ladder — see [`rebrand.md`](rebrand.md). Do not scatter client colors into page files.
+The Takwin ladder (`--tk-50…900`) is Soft’s default brand scale. On an **explicit rebrand request**, replace those hex values (light + `.dark`); `--primary`, charts, and Soft gradients are derived from the ladder — see [`rebrand.md`](rebrand.md). Do not scatter client colors into page files.
 
-Dark mode: apply class `.dark` on the root. Soft bridge lifts SA greens and inverts gray ladder (see [`theme-bridge.css`](theme-bridge.css)).
+Dark mode: apply class `.dark` on the root. Soft bridge lifts Takwin teals and inverts gray ladder (see [`theme-bridge.css`](theme-bridge.css)).
 
 ## Radius
 
@@ -95,11 +95,11 @@ Full recipes: [`recipes.md`](recipes.md).
 
 Bridge utilities (after `apply-theme.js`):
 
-- `bg-gradient-1` / `bg-gradient-2` / `bg-gradient-brand` / `text-gradient` — **derived from `var(--sa-*)`**
+- `bg-gradient-1` / `bg-gradient-2` / `bg-gradient-brand` / `text-gradient` — **derived from `var(--tk-*)`**
 - `bg-mesh` — soft radial wash from the same ladder
 - `shadow-e1` … `shadow-e6` — Soft elevation ladder
 
-Replacing the SA hex ladder recolors gradients automatically. Details: [`rebrand.md`](rebrand.md).
+Replacing the Takwin hex ladder recolors gradients automatically. Details: [`rebrand.md`](rebrand.md).
 
 ## Dark mode wiring
 

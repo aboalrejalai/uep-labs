@@ -1,8 +1,8 @@
-# Customization & Theming (Saudi Soft)
+# Customization & Theming (Takwin Soft)
 
 Components reference semantic CSS variable tokens. Soft supplies those tokens via
-[`references/theme-bridge.css`](./references/theme-bridge.css) (Saudi green SA-600
-`#1B8354`, 10/12px radius ladder, light + `.dark` rollover, IBM Plex Sans Arabic).
+[`references/theme-bridge.css`](./references/theme-bridge.css) (Takwin teal TK-600
+`#037272`, 10/12px radius ladder, light + `.dark` rollover, IBM Plex Sans Arabic).
 
 ## Contents
 
@@ -23,7 +23,7 @@ Components reference semantic CSS variable tokens. Soft supplies those tokens vi
 1. After `npx shadcn@latest init`, always inject Soft theme:
 
    ```bash
-   node path/to/saudi-soft/scripts/apply-theme.js
+   node path/to/takwin-soft/scripts/apply-theme.js
    ```
 
    Or paste the marked block from [`references/theme-bridge.css`](./references/theme-bridge.css)
@@ -32,7 +32,7 @@ Components reference semantic CSS variable tokens. Soft supplies those tokens vi
 2. Do **not** replace Soft primary with arbitrary shadcn color presets (`blue`,
    `zinc`, random `--preset` themes) unless the user explicitly asks to leave Soft
    or rebrand.
-3. Do **not** change `--primary` / the SA ladder away from Soft green without an
+3. Do **not** change `--primary` / the Takwin ladder away from Takwin teal without an
    **explicit user request** to rebrand. When they do ask, follow
    [`references/rebrand.md`](./references/rebrand.md) — edit the theme block only.
 4. Keep `iconLibrary: lucide` in `components.json`.
@@ -47,7 +47,7 @@ Identity tables: [`references/identity.md`](./references/identity.md).
 2. Tailwind maps them to utilities: `bg-primary`, `text-muted-foreground`, etc.
 3. Components use these utilities — changing a Soft variable changes every component.
 
-Prefer semantic utilities (`bg-primary`, `text-foreground`) — never `bg-green-600`
+Prefer semantic utilities (`bg-primary`, `text-foreground`) — never `bg-teal-600`
 or raw hex in `className`.
 
 ---
@@ -56,14 +56,14 @@ or raw hex in `className`.
 
 | Variable | Soft meaning |
 | --- | --- |
-| `--background` / `--foreground` | Canvas `#FCFCFD` / text `#0D121C` |
-| `--primary` / `--primary-foreground` | SA-600 `#1B8354` / white |
-| `--secondary` | SA-700 `#166A45` |
+| `--background` / `--foreground` | Canvas `#F3F3E7` / text `#0D121C` |
+| `--primary` / `--primary-foreground` | TK-600 `#037272` / white |
+| `--secondary` | Takwin secondary `#1CA091` |
 | `--muted` / `--muted-foreground` | Gray-100 / gray-600 |
 | `--label` | Gray-700 `#384250` — form labels |
-| `--destructive` | `#D92D20` |
-| `--border` / `--input` / `--ring` | Gray-200 / SA ring |
-| `--chart-1` … `--chart-5` | SA-derived chart palette |
+| `--destructive` | `#F2406A` |
+| `--border` / `--input` / `--ring` | Gray-200 / Takwin ring |
+| `--chart-1` … `--chart-5` | Takwin-derived chart palette |
 | `--sidebar-*` | Soft sidebar color tokens |
 | `--sidebar-width` / `--sidebar-collapsed-width` | 280px / 72px |
 | `--topbar-height` | 64px |
@@ -75,7 +75,7 @@ or raw hex in `className`.
 ## Dark Mode
 
 Class-based toggle via `.dark` on the root. Soft bridge includes a full `.dark`
-block (SA lift + gray invert). Wire a toggle:
+block (Takwin lift + gray invert). Wire a toggle:
 
 ```tsx
 import { ThemeProvider } from "next-themes"
@@ -94,15 +94,15 @@ Vite/SPA apps may toggle `document.documentElement.classList` the same way.
 
 ```bash
 # From the consumer project root — pass the path where this skill folder lives:
-node path/to/saudi-soft/scripts/apply-theme.js
-node path/to/saudi-soft/scripts/apply-theme.js src/styles/globals.css
+node path/to/takwin-soft/scripts/apply-theme.js
+node path/to/takwin-soft/scripts/apply-theme.js src/styles/globals.css
 ```
 
 The script replaces the marked block between:
 
 ```css
-/* # saudi-soft-theme:start */
-/* # saudi-soft-theme:end */
+/* # takwin-soft-theme:start */
+/* # takwin-soft-theme:end */
 ```
 
 Also load **IBM Plex Sans Arabic** (400–700) once (Google Fonts or `@fontsource`).
@@ -115,10 +115,10 @@ Injected with the bridge. Prefer these over hand-written brand gradients:
 
 | Utility | Use |
 | --- | --- |
-| `bg-gradient-1` | Horizontal SA-600 → SA-500 (`var(--sa-*)`) |
-| `bg-gradient-2` / `bg-gradient-brand` | Diagonal SA-700 → SA-600 (primary brand fill) |
+| `bg-gradient-1` | Horizontal TK-600 → TK-500 (`var(--tk-*)`) |
+| `bg-gradient-2` / `bg-gradient-brand` | Diagonal TK-700 → TK-600 (primary brand fill) |
 | `text-gradient` | Brand gradient clipped to text |
-| `bg-mesh` | Soft radial wash from the SA ladder |
+| `bg-mesh` | Soft radial wash from the Takwin ladder |
 | `shadow-e1` … `shadow-e6` | Soft elevation ladder |
 | `from-primary/10 to-transparent` | KPI / tint card surfaces |
 
@@ -130,12 +130,12 @@ Composition patterns: [`references/recipes.md`](./references/recipes.md).
 
 ## Rebrand (explicit request only)
 
-Default Soft stays SA green. When the user **explicitly** asks to change brand
+Default Soft stays Takwin teal. When the user **explicitly** asks to change brand
 colors (e.g. client palette):
 
 1. Edit only the Soft theme markers in `tailwindCssFile` (or update the bridge
    source and re-run `apply-theme.js`).
-2. Replace `--sa-50…900` (and `.dark` ladder). Gradients already use `var(--sa-*)`.
+2. Replace `--tk-50…900` (and `.dark` ladder). Gradients already use `var(--tk-*)`.
 3. Do not rewrite pages that already use semantic Soft classes.
 
 Full steps and Soft-native vs legacy: [`references/rebrand.md`](./references/rebrand.md).
