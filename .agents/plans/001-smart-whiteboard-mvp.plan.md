@@ -101,7 +101,7 @@ State owner: the lesson JSON (server) is the only source. The client keeps only 
 - Checkpoint: `bun run build && bun test` pass. Owner: open the link and see the Takwin shell in UEP Labs.
 
 ### Phase 2: The board plays a fixed lesson
-- [ ] TASK-003 [US1] #3: Layout engine and board pieces (heading, badge_pair, formula, note, icon)
+- [x] TASK-003 [US1] #3: Layout engine and board pieces (heading, badge_pair, formula, note, icon)
   - Done: for each of the 4 layout patterns and widths 375/768/1280, no two element boxes overlap, all inside the board
   - Check: `bun test src/lib/layoutEngine.test.ts` → pass
   - Files: `src/lib/layoutEngine.ts`, `src/lib/layoutEngine.test.ts`, `src/lib/icons.ts`, `src/components/whiteboard/RoughCanvas.tsx`, `src/components/whiteboard/ArabicRevealText.tsx`, `src/components/whiteboard/MathBlock.tsx`
@@ -169,6 +169,8 @@ Plan review: not run (deadline is 4 Dec 2026; owner reviews the summary directly
 - TASK-001 · #1 · `bun run build` → pass (routes / and /_not-found) · browser localhost:3000 → Takwin shell, sidebar right, teal primary, no console errors on a fresh load · evidence: none saved · deviation: the shell is light only, as Takwin is light only (plan said light and dark); the Takwin skill swap (`.agents/skills/takwin-soft`, `.claude/skills/takwin-soft`, removal of saudi-soft) and `.claude/launch.json`, `.gitignore` are in this commit; sidebar state now loads after hydration to avoid an SSR mismatch
 
 - TASK-002 · #2 · `bun test src/lib/schema.test.ts` → pass (5 pass, 0 fail) · evidence: none · deviation: the sample lesson has 5 steps (the docs sample has 3) and audio paths under `/demo/`; the contract adds `text` and `icon` board actions
+
+- TASK-003 · #3 · `bun test src/lib/layoutEngine.test.ts` → pass (26 pass: 4 patterns × 375/768/1280 × sample and crowded lessons, no overlap, all inside) · evidence: none · deviation: a `BoardItem.tsx` file holds the per-type drawing; the handwriting font is Aref Ruqaa Ink (`@fontsource/aref-ruqaa-ink`); `x` is measured from the right edge
 
 ## 10. Review
 

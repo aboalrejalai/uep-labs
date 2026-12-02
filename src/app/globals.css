@@ -268,3 +268,42 @@ html {
 }
 
 /* # takwin-soft-theme:end */
+
+/* # smart-board */
+
+.board-surface {
+  background-color: #fff;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--tk-600) 9%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.font-hand {
+  font-family: "Aref Ruqaa Ink", "IBM Plex Sans Arabic", serif;
+}
+.board-paused * {
+  animation-play-state: paused !important;
+}
+/* Arabic writing appears from the right edge to the left, like a pen. */
+@keyframes reveal-rtl {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+/* Formulas are written left to right. */
+@keyframes reveal-ltr {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes draw-stroke {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.6) rotate(-6deg); }
+  to { opacity: 1; transform: none; }
+}
+.anim-reveal-rtl { animation: reveal-rtl linear both; }
+.anim-reveal-ltr { animation: reveal-ltr linear both; }
+.anim-draw { stroke-dasharray: 1; animation: draw-stroke ease-out both; }
+.anim-pop { animation: pop-in cubic-bezier(.2,.9,.3,1.3) both; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-reveal-rtl, .anim-reveal-ltr, .anim-draw, .anim-pop { animation-duration: 1ms !important; }
+}

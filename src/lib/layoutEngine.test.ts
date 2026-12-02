@@ -1,0 +1,56 @@
+import { describe, expect, test } from "bun:test"
+import fixture from "./fixtures/series-parallel.json"
+import { layoutLesson, overlaps } from "./layoutEngine"
+import { LAYOUT_PATTERNS, type Lesson } from "./schema"
+
+const base = fixture as unknown as Lesson
+
+// A crowded lesson: many long items, so overflow and overlap would show.
+const crowded: Lesson = {
+  ...base,
+  steps: Array.from({ length: 8 }, (_, i) => ({
+    id: `s${i}`,
+    say: "جملة",
+    board_actions: [
+      { type: "heading" as const, text: `عنوان طويل نسبياً للخطوة رقم ${i} في الدرس` },
+      { type: "text" as const, text: "نص شرح طويل يمتد على أكثر من سطر حتى نتأكد أن المحرك يحسب الارتفاع بشكل صحيح ولا يتداخل" },
+      { type: "note" as const, text: "ملاحظة مهمة للطالب في هذه الخطوة", tone: "warning" as const },
+      { type: "icon" as const, name: "battery" as const, label: "بطارية" },
+    ],
+  })),
+}
+
+describe("layout engine", () => {
+  for (const pattern of LAYOUT_PATTERNS) {
+    for (const width of [375, 768, 1280]) {
+      for (const [name, lesson] of [["sample", base], ["crowded", crowded]] as const) {
+        test(`${pattern} at ${width}px (${name}): no overlap, all inside the board`, () => {
+          const layout = layoutLesson({ ...lesson, layout_pattern: pattern }, width)
+          const boxes = layout.items.map((i) => i.box)
+          expect(boxes.length).toBeGreaterThan(0)
+          for (const b of boxes) {
+            expect(b.x).toBeGreaterThanOrEqual(0)
+            expect(b.y).toBeGreaterThanOrEqual(0)
+            expect(b.x + b.w).toBeLessThanOrEqual(width)
+            expect(b.y + b.h).toBeLessThanOrEqual(layout.height)
+            expect(b.w).toBeGreaterThan(0)
+          }
+          for (let i = 0; i < boxes.length; i++)
+            for (let j = i + 1; j < boxes.length; j++) expect(overlaps(boxes[i], boxes[j])).toBe(false)
+        })
+      }
+    }
+  }
+
+  test("comparison_split uses two columns on a wide board", () => {
+    const layout = layoutLesson({ ...crowded, layout_pattern: "comparison_split" }, 1280)
+    const xs = new Set(layout.items.filter((i) => i.action.type !== "heading").map((i) => i.box.x))
+    expect(xs.size).toBe(2)
+  })
+
+  test("items keep lesson order from top to bottom in one column", () => {
+    const layout = layoutLesson({ ...base, layout_pattern: "flow_vertical" }, 375)
+    const ys = layout.items.map((i) => i.box.y)
+    expect([...ys].sort((a, b) => a - b)).toEqual(ys)
+  })
+})
