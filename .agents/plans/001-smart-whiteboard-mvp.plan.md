@@ -128,7 +128,7 @@ State owner: the lesson JSON (server) is the only source. The client keeps only 
 - Checkpoint: CUJ-1 and CUJ-4 pass in the browser. Owner: ask any question and hear the lesson. Owner Review before the next phase (voice quality and Arabic tone).
 
 ### Phase 4: 3D circuit lab
-- [ ] TASK-008 [US2] #8: CircuitLab3D (series/parallel, highlight, moving current, switch and voltage controls) in a split screen
+- [x] TASK-008 [US2] #8: CircuitLab3D (series/parallel, highlight, moving current, switch and voltage controls) in a split screen
   - Done: a `summon_3d` step splits the screen (bottom sheet under 768 px); mode, highlight_parts and animate_current follow the JSON; switch off stops the current; in series removing bulb 1 turns bulb 2 off, in parallel it stays on
   - Check: open `/session/demo` → step 2 shows the series circuit; `/lab/circuit?mode=parallel` → parallel; `bun run build` → pass
   - Files: `src/components/labs3d/LabStage.tsx`, `src/components/labs3d/CircuitLab3D.tsx`, `src/components/whiteboard/SmartBoard.tsx`, `src/app/lab/circuit/page.tsx`
@@ -173,6 +173,8 @@ Plan review: not run (deadline is 4 Dec 2026; owner reviews the summary directly
 - TASK-003 · #3 · `bun test src/lib/layoutEngine.test.ts` → pass (26 pass: 4 patterns × 375/768/1280 × sample and crowded lessons, no overlap, all inside) · evidence: none · deviation: a `BoardItem.tsx` file holds the per-type drawing; the handwriting font is Aref Ruqaa Ink (`@fontsource/aref-ruqaa-ink`); `x` is measured from the right edge
 
 - TASK-004 · #4 · `bun test src/components/whiteboard/timing.test.ts` → pass (26 pass; drawing ends at 97% of the audio for 1–4 actions) · browser `/session/demo` at 800 and 1280 px → steps 1–2 played with the Majed demo voice, heading, badges, battery icon and formula written in order; owner paused it during the test · `bun run lint` → clean · `bun run build` → pass · evidence: none saved · deviation: demo audio is macOS `say -v Majed` (m4a in `public/demo/`) until Gemini TTS replaces it; `src/lib/lessons.ts`, `SessionPlayer.tsx`, `eslint.config.mjs`, `sidebar.tsx`, `use-mobile.ts` also changed (lint fixes, page loader); checkpoint pause (CUJ-3) to be confirmed in the phase 4 full run
+
+- TASK-008 · #8 · `bun test src/components/labs3d/circuit.test.ts` → pass (6 tests: series R=R1+R2, parallel 1/R, remove bulb 1 → series off / parallel bulb 2 on, open switch) · browser `/lab/circuit` → series lit with moving current; «فكّ المصباح ١» → total current 0; «توازي» → bulb 2 stays lit · browser `/session/demo` at 1280 px → step 2 splits the screen with the series lab and highlights; step 3 checkpoint pauses until answered; step 4 resets the lab to parallel; lesson plays to the end · `bun run lint` → clean · evidence: none saved · deviation: physics lives in `circuit.ts`; the lab loads with `next/dynamic` (`LazyCircuitLab.tsx`); dev-only React warnings «Attempted to synchronously unmount a root» come from drei `<Html>` labels
 
 ## 10. Review
 
