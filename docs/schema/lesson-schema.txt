@@ -1,0 +1,47 @@
+{
+  "lesson_id": "physics_series_parallel_01",
+  "title": "الدوائر الكهربائية: التوالي والتوازي",
+  "grade_level": "secondary",
+  "layout_pattern": "lab_3d_split",
+  "steps": [
+    {
+      "id": "step_1",
+      "say": "خلنا نبدأ بالدوائر الكهربائية. عندنا نوعان أساسيان: التوصيل على التوالي والتوصيل على التوازي.",
+      "audio_url": "https://storage.supabase.co/.../step_1.opus",
+      "duration_ms": 5800,
+      "board_actions": [
+        { "type": "heading", "text": "الدوائر الكهربائية: التوالي والتوازي" },
+        { "type": "badge_pair", "items": ["توالي (مسار واحد)", "توازي (عدة مسارات)"] }
+      ]
+    },
+    {
+      "id": "step_2",
+      "say": "شوف الآن المجسم ثلاثي الأبعاد: في التوالي، التيار يمر من البطارية إلى المصباح الأول ثم الثاني في مسار واحد مغلق.",
+      "audio_url": "https://storage.supabase.co/.../step_2.opus",
+      "duration_ms": 6400,
+      "board_actions": [
+        { "type": "formula", "latex": "R_{total} = R_1 + R_2" },
+        { "type": "note", "text": "انقطاع أحد المصابيح يطفئ الدائرة كاملة", "tone": "warning" }
+      ],
+      "summon_3d": {
+        "lab_id": "electric_circuit",
+        "mode": "series",
+        "highlight_parts": ["battery", "bulb_1", "bulb_2"],
+        "animate_current": true,
+        "interactive_controls": ["switch_toggle", "voltage_slider"]
+      }
+    },
+    {
+      "id": "step_3",
+      "say": "قبل ما نكمل، جرّب تتوقع: لو فكّينا المصباح الأول في دائرة التوالي، وش بيصير للمصباح الثاني؟",
+      "audio_url": "https://storage.supabase.co/.../step_3.opus",
+      "duration_ms": 5200,
+      "checkpoint": {
+        "question": "ماذا يحدث للمصباح الثاني عند إزالة الأول في دائرة التوالي؟",
+        "options": ["ينطفئ فوراً", "تزداد إضاءته", "لا يتأثر"],
+        "correct_index": 0,
+        "explanation": "لأن المسار المغلق ينقطع تماماً فيتوقف مرور التيار."
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+uep-labs-whiteboard/
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx                  # إعدادات RTL والخطوط العربية اليدوية
+│   │   ├── page.tsx                    # صفحة الإدخال (نص / صورة / اختيار المرحلة)
+│   │   ├── session/[id]/page.tsx       # شاشة السبورة + المعمل الـ 3D
+│   │   └── api/explain/route.ts        # نقطة الاتصال مع الكاش والموديل والـ TTS
+│   ├── components/
+│   │   ├── whiteboard/
+│   │   │   ├── SmartBoard.tsx          # المنسّق الرئيسي للتزامن الصوتي والبصري
+│   │   │   ├── RoughCanvas.tsx         # رسومات rough.js (أسهم، إطارات، خطوط)
+│   │   │   ├── ArabicRevealText.tsx    # أنيميشن الكتابة اليدوية من اليمين لليسار
+│   │   │   ├── MathBlock.tsx           # عرض المعادلات بـ KaTeX
+│   │   │   └── CheckpointModal.tsx     # سؤال "توقّع قبل أن تجرّب"
+│   │   └── labs3d/
+│   │       ├── LabStage.tsx            # حاوية React Three Fiber + OrbitControls
+│   │       ├── CircuitLab3D.tsx        # معمل الدوائر الكهربائية (توالي/توازي)
+│   │       ├── ConicSectionsLab3D.tsx  # معمل القطوع المخروطية والرياضيات
+│   │       └── MoleculeLab3D.tsx       # معمل الجزيئات والتفاعلات الكيميائية
+│   ├── lib/
+│   │   ├── schema.ts                   # مخطط Zod الصارم لمخرجات الذكاء الاصطناعي
+│   │   ├── layoutEngine.ts             # حساب إحداثيات العناصر تلقائياً (RTL)
+│   │   ├── icons.ts                    # مكتبة أيقونات SVG الجاهزة
+│   │   └── supabase.ts                 # عميل Supabase والكاش
+└── supabase/
+    └── migrations/
+        └── 001_lesson_cache.sql        # جداول الكاش وتتبع الاستهلاك ومؤشرات الأداء
