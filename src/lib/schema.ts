@@ -30,6 +30,7 @@ export const ICON_NAMES = [
 export const LAYOUT_PATTERNS = ["flow_vertical", "comparison_split", "concept_cards", "lab_3d_split"] as const
 export const GRADE_LEVELS = ["primary", "intermediate", "secondary"] as const
 export const NOTE_TONES = ["info", "warning", "success"] as const
+export const GRAPH_CURVES = ["linear", "quadratic", "cubic", "exponential", "sine", "inverse", "decreasing"] as const
 
 export const LAB_IDS = ["electric_circuit"] as const
 export const CIRCUIT_MODES = ["series", "parallel"] as const
@@ -45,6 +46,19 @@ export const boardActionSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("formula"), latex: text(120) }),
   z.strictObject({ type: z.literal("note"), text: text(120), tone: z.enum(NOTE_TONES) }),
   z.strictObject({ type: z.literal("icon"), name: z.enum(ICON_NAMES), label: text(30).optional() }),
+  // A key idea in a yellow hand-drawn bubble. Consecutive bubbles and boxes are joined by a line.
+  z.strictObject({ type: z.literal("bubble"), text: text(40) }),
+  // A hand-drawn box with a title and an optional second line.
+  z.strictObject({ type: z.literal("box"), text: text(40), sub: text(60).optional() }),
+  // A sketched graph of a standard curve, optionally with the area under it shaded.
+  z.strictObject({
+    type: z.literal("graph"),
+    curve: z.enum(GRAPH_CURVES),
+    shade_area: z.boolean().optional(),
+    x_label: text(12).optional(),
+    y_label: text(12).optional(),
+    caption: text(60).optional(),
+  }),
 ])
 
 export const summon3dSchema = z.strictObject({

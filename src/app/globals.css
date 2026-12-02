@@ -271,13 +271,38 @@ html {
 
 /* # smart-board */
 
+/* Cream paper, like the reference app. */
 .board-surface {
-  background-color: #fff;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--tk-600) 9%, transparent) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-color: #fbf8f1;
 }
-.font-hand {
-  font-family: "Aref Ruqaa Ink", "IBM Plex Sans Arabic", serif;
+/* Board writing: Apple's system font (SF Arabic on Apple devices), big and bold. */
+.font-hand,
+.font-board {
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "SF Arabic", "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.005em;
+}
+/* The pen that follows the writing: its track slides from the text's right edge to its left edge. */
+@keyframes pen-track {
+  0% { opacity: 0; transform: translateX(0); }
+  3% { opacity: 1; }
+  97% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-100%); }
+}
+@keyframes pen-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(5px) rotate(-5deg); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.anim-pen { animation: pen-track linear both; }
+.pen-bob { animation: pen-bob 280ms ease-in-out infinite; transform-origin: 10% 90%; }
+.anim-fade { animation: fade-in ease-out both; }
+@keyframes rec-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
 }
 .board-paused * {
   animation-play-state: paused !important;
@@ -306,4 +331,6 @@ html {
 .anim-pop { animation: pop-in cubic-bezier(.2,.9,.3,1.3) both; }
 @media (prefers-reduced-motion: reduce) {
   .anim-reveal-rtl, .anim-reveal-ltr, .anim-draw, .anim-pop { animation-duration: 1ms !important; }
+  .anim-pen { display: none; }
+  .anim-fade { animation-duration: 1ms !important; }
 }

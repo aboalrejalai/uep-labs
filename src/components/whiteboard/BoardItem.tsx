@@ -3,12 +3,10 @@
 import type { PlacedAction } from "@/lib/layoutEngine"
 import { ICONS } from "@/lib/icons"
 import { ArabicRevealText } from "./ArabicRevealText"
+import { GraphSketch } from "./GraphSketch"
+import { INK, TONE } from "./ink"
 import { MathBlock } from "./MathBlock"
 import { RoughCanvas } from "./RoughCanvas"
-
-// Board ink colours, from the Takwin ladder plus a red and a green marker.
-const INK = { main: "#0b3f3f", teal: "#037272", red: "#c2272d", green: "#15803d", blue: "#1d4ed8" }
-const TONE = { warning: INK.red, success: INK.green, info: INK.blue } as const
 
 export type ItemTiming = { delayMs: number; durationMs: number; animate: boolean }
 
@@ -18,46 +16,91 @@ function seedOf(key: string) {
   return h + 1
 }
 
-/** One board action, drawn inside its box. `x` is from the right edge (RTL). */
+/** One board action, drawn inside its box from a fixed SVG template. `x` is from the right edge (RTL). */
 export function BoardItem({ item, timing }: { item: PlacedAction; timing: ItemTiming }) {
-  const { action, box, key } = item
+  const { action, box, key, connectorAbove } = item
   const { delayMs, durationMs, animate } = timing
   const seed = seedOf(key)
-  // Text writes during most of the slot; its frame or underline follows at the end.
-  const textMs = Math.round(durationMs * 0.75)
-  const strokeDelay = delayMs + textMs
-  const strokeMs = Math.max(150, durationMs - textMs)
+  // Within a slot: the connector first, then the shape, then the writing.
+  const part = (from: number, to: number) => ({ delayMs: delayMs + Math.round(durationMs * from), durationMs: Math.max(120, Math.round(durationMs * (to - from))) })
 
   let body: React.ReactNode
   switch (action.type) {
-    case "heading":
+    case "heading": {
+      const text = part(0, 0.72)
+      const line = part(0.74, 1)
       body = (
-        <>
-          <ArabicRevealText
-            text={action.text}
-            delayMs={delayMs}
-            durationMs={textMs}
+        <div className="flex flex-col items-start pt-2">
+          <ArabicRevealText text={action.text} {...text} animate={animate} className="text-[34px] leading-[48px] md:text-[40px] md:leading-[52px]" />
+          <RoughCanvas
+            shape="underline"
+            width={Math.min(box.w, Math.max(160, action.text.length * 17))}
+            height={16}
+            color={INK.purple}
+            strokeWidth={4}
+            roughness={1.2}
+            seed={seed}
+            {...line}
             animate={animate}
-            className="text-3xl leading-[46px] font-bold"
+            className="pointer-events-none -mt-1 block overflow-visible"
           />
-          <RoughCanvas shape="underline" width={box.w} height={14} color={INK.teal} seed={seed} delayMs={strokeDelay} durationMs={strokeMs} animate={animate} className="pointer-events-none block overflow-visible" />
-        </>
+        </div>
       )
       break
+    }
     case "text":
-      body = <ArabicRevealText text={action.text} delayMs={delayMs} durationMs={durationMs} animate={animate} className="pt-2 text-[22px] leading-[34px]" />
+      body = <ArabicRevealText text={action.text} delayMs={delayMs} durationMs={durationMs} animate={animate} className="pt-1 text-[22px] leading-[36px]" />
       break
+    case "bubble": {
+      const shape = part(0.1, 0.35)
+      const text = part(0.3, 1)
+      body = (
+        <div className="relative flex h-full w-full items-center justify-center px-9">
+          <RoughCanvas shape="ellipse" width={box.w} height={box.h} color={INK.main} fill={INK.yellow} strokeWidth={2} seed={seed} {...shape} animate={animate} />
+          <ArabicRevealText text={action.text} {...text} animate={animate} className="text-center text-[22px] leading-[32px]" />
+        </div>
+      )
+      break
+    }
+    case "box": {
+      const shape = part(0.1, 0.35)
+      const title = part(0.3, action.sub ? 0.7 : 1)
+      const sub = part(0.7, 1)
+      body = (
+        <div className="relative flex h-full w-full flex-col items-center justify-center px-5 text-center">
+          <RoughCanvas shape="frame" width={box.w} height={box.h} color={INK.main} fill="#ffffff" strokeWidth={2} seed={seed} {...shape} animate={animate} />
+          <ArabicRevealText text={action.text} {...title} animate={animate} className="text-[22px] leading-[32px]" />
+          {action.sub && (
+            <ArabicRevealText text={action.sub} {...sub} animate={animate} className="text-[17px] leading-[26px] font-semibold" />
+          )}
+        </div>
+      )
+      break
+    }
+    case "graph": {
+      const graphH = Math.round(box.w * 0.62)
+      const cap = part(0.85, 1)
+      body = (
+        <div className="flex flex-col items-center">
+          <GraphSketch action={action} width={box.w} height={graphH} seed={seed} {...part(0, 0.88)} animate={animate} />
+          {action.caption && (
+            <ArabicRevealText text={action.caption} {...cap} animate={animate} pen={false} className="mt-2 text-center text-[17px] leading-[26px] font-semibold" />
+          )}
+        </div>
+      )
+      break
+    }
     case "badge_pair":
       body = (
-        <div className="flex h-full flex-wrap items-center gap-3">
+        <div className="flex h-full flex-wrap items-center justify-center gap-3">
           {action.items.map((t, i) => {
             const half = Math.round(durationMs / 2)
             const d = delayMs + i * half
-            const w = Math.max(150, t.length * 13 + 56)
+            const w = Math.min(box.w, Math.max(160, t.length * 14 + 64))
             return (
-              <span key={i} className="relative inline-flex h-12 items-center justify-center" style={{ width: w }}>
-                <RoughCanvas shape="ellipse" width={w} height={48} color={i === 0 ? INK.teal : INK.blue} seed={seed + i} delayMs={d} durationMs={Math.round(half * 0.4)} animate={animate} />
-                <ArabicRevealText text={t} delayMs={d + Math.round(half * 0.3)} durationMs={Math.round(half * 0.65)} animate={animate} className="relative text-center text-xl" />
+              <span key={i} className="relative inline-flex h-14 items-center justify-center px-6" style={{ width: w }}>
+                <RoughCanvas shape="ellipse" width={w} height={56} color={INK.main} fill={i === 0 ? INK.yellow : INK.yellowSoft} seed={seed + i} delayMs={d} durationMs={Math.round(half * 0.35)} animate={animate} />
+                <ArabicRevealText text={t} delayMs={d + Math.round(half * 0.3)} durationMs={Math.round(half * 0.65)} animate={animate} className="text-center text-xl" />
               </span>
             )
           })}
@@ -67,7 +110,7 @@ export function BoardItem({ item, timing }: { item: PlacedAction; timing: ItemTi
     case "formula":
       body = (
         <div className="flex h-full items-center justify-center">
-          <MathBlock latex={action.latex} delayMs={delayMs} durationMs={durationMs} animate={animate} className="text-[color:var(--tk-800)]" />
+          <MathBlock latex={action.latex} delayMs={delayMs} durationMs={durationMs} animate={animate} className="text-[color:#1d1d1f]" />
         </div>
       )
       break
@@ -75,9 +118,9 @@ export function BoardItem({ item, timing }: { item: PlacedAction; timing: ItemTi
       const color = TONE[action.tone]
       body = (
         <>
-          <RoughCanvas shape="frame" width={box.w} height={box.h} color={color} seed={seed} delayMs={delayMs} durationMs={Math.round(durationMs * 0.3)} animate={animate} />
-          <div className="relative px-4 py-3.5" style={{ color }}>
-            <ArabicRevealText text={action.text} delayMs={delayMs + Math.round(durationMs * 0.25)} durationMs={Math.round(durationMs * 0.75)} animate={animate} className="text-[22px] leading-[34px]" />
+          <RoughCanvas shape="frame" width={box.w} height={box.h} color={color} seed={seed} {...part(0, 0.25)} animate={animate} />
+          <div className="relative px-5 py-4" style={{ color }}>
+            <ArabicRevealText text={action.text} {...part(0.22, 1)} animate={animate} className="text-[20px] leading-[34px]" />
           </div>
         </>
       )
@@ -87,15 +130,10 @@ export function BoardItem({ item, timing }: { item: PlacedAction; timing: ItemTi
       const Icon = ICONS[action.name]
       body = (
         <div className="flex h-full flex-col items-center justify-start gap-1 pt-1">
-          <span
-            className={animate ? "anim-pop" : undefined}
-            style={animate ? { animationDelay: `${delayMs}ms`, animationDuration: `${Math.round(durationMs * 0.5)}ms` } : undefined}
-          >
-            <Icon className="size-20" strokeWidth={1.6} color={INK.main} />
+          <span className={animate ? "anim-pop" : undefined} style={animate ? { animationDelay: `${delayMs}ms`, animationDuration: `${Math.round(durationMs * 0.45)}ms` } : undefined}>
+            <Icon className="size-20" strokeWidth={1.7} color={INK.green} />
           </span>
-          {action.label && (
-            <ArabicRevealText text={action.label} delayMs={delayMs + Math.round(durationMs * 0.5)} durationMs={Math.round(durationMs * 0.5)} animate={animate} className="text-center text-xl" />
-          )}
+          {action.label && <ArabicRevealText text={action.label} {...part(0.45, 1)} animate={animate} className="text-center text-xl" />}
         </div>
       )
       break
@@ -103,11 +141,22 @@ export function BoardItem({ item, timing }: { item: PlacedAction; timing: ItemTi
   }
 
   return (
-    <div
-      data-board-item={key}
-      className="absolute"
-      style={{ right: box.x, top: box.y, width: box.w, height: box.h, color: INK.main }}
-    >
+    <div data-board-item={key} className="absolute" style={{ right: box.x, top: box.y, width: box.w, height: box.h, color: INK.main }}>
+      {connectorAbove > 0 && (
+        <div className="pointer-events-none absolute right-1/2 translate-x-1/2" style={{ top: -connectorAbove, width: 24, height: connectorAbove }}>
+        <RoughCanvas
+          shape="connector"
+          width={24}
+          height={connectorAbove}
+          color={INK.main}
+          strokeWidth={2}
+          seed={seed + 11}
+          {...part(0, 0.12)}
+          animate={animate}
+          className="block overflow-visible"
+        />
+        </div>
+      )}
       {body}
     </div>
   )

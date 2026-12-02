@@ -5,87 +5,134 @@ import type { BoardAction, LayoutPattern, Lesson } from "./schema"
 //
 // Coordinates are pixels inside the board. `x` is measured from the board's RIGHT edge
 // (the start edge in Arabic), so the board renders each box with `right: x; top: y`.
-// The board grows downwards and scrolls; nothing is ever placed outside its width.
+// Content sits in a centred column (like a teacher writing down the middle of the board),
+// grows downwards, and the board scrolls to follow the pen.
 
 export type Box = { x: number; y: number; w: number; h: number }
-export type PlacedAction = { key: string; stepIndex: number; actionIndex: number; action: BoardAction; box: Box }
+export type PlacedAction = {
+  key: string
+  stepIndex: number
+  actionIndex: number
+  action: BoardAction
+  box: Box
+  /** Height of the connector line drawn above this item (joins it to the bubble/box above). */
+  connectorAbove: number
+}
 export type BoardLayout = { width: number; height: number; items: PlacedAction[] }
 
 export const BOARD_PADDING = 24
-export const GAP = 16
-const LINE_HEIGHT = 34
-const AVG_CHAR_WIDTH = 13 // Arabic handwriting at ~22px, a safe upper estimate
+export const TOP_SPACE = 76 // room for the floating buttons at the top of the board
+export const BOTTOM_SPACE = 150 // room for the question bar at the bottom
+export const GAP = 22
+const CONNECTOR = 44
+const MAX_COLUMN = 860
 
-function textLines(text: string, width: number) {
-  const perLine = Math.max(8, Math.floor((width - 24) / AVG_CHAR_WIDTH))
+// Upper estimates of one character's width for each kind of text (bold system font).
+const CHAR = { heading: 20, text: 13, note: 12, box: 14, bubble: 14 }
+
+function lines(text: string, width: number, charWidth: number) {
+  const perLine = Math.max(6, Math.floor(width / charWidth))
   return Math.max(1, Math.ceil(text.length / perLine))
 }
 
-/** Height a board action needs at a given width. Generous on purpose so content never spills. */
-export function measure(action: BoardAction, width: number): number {
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v))
+
+/** Width an action wants inside a column of `col` pixels. */
+export function widthOf(action: BoardAction, col: number): number {
   switch (action.type) {
     case "heading":
-      return 22 + Math.max(1, Math.ceil((action.text.length * 15) / Math.max(200, width - 24))) * 46
-    case "text":
-      return 16 + textLines(action.text, width) * LINE_HEIGHT
-    case "badge_pair": {
-      const total = action.items.reduce((sum, t) => sum + Math.max(150, t.length * 13 + 56), 12)
-      return total > width ? 2 * 48 + 12 : 56
-    }
     case "formula":
-      return /\\frac/.test(action.latex) ? 92 : 68
+      return col
+    case "text":
+      return Math.min(col, 640)
     case "note":
-      return 28 + textLines(action.text, width - 32) * LINE_HEIGHT
+    case "badge_pair":
+      return Math.min(col, 560)
+    case "bubble":
+      return clamp(action.text.length * CHAR.bubble + 90, Math.min(col, 190), Math.min(col, 360))
+    case "box":
+      return clamp(Math.max(action.text.length, (action.sub?.length ?? 0) * 0.8) * CHAR.box + 70, Math.min(col, 190), Math.min(col, 400))
+    case "graph":
+      return Math.min(col, 440)
     case "icon":
-      return action.label ? 132 : 100
+      return Math.min(col, 150)
   }
 }
 
-/** Whether an action takes the whole board width, whatever the pattern. */
-function isFullWidth(action: BoardAction) {
-  return action.type === "heading"
+/** Height an action needs at width `w`. Generous on purpose so content never spills. */
+export function measure(action: BoardAction, w: number): number {
+  switch (action.type) {
+    case "heading":
+      return 30 + lines(action.text, w - 20, CHAR.heading) * 50
+    case "text":
+      return 12 + lines(action.text, w - 16, CHAR.text) * 36
+    case "badge_pair":
+      return w < 420 ? 2 * 56 + 12 : 62
+    case "formula":
+      return /\\frac|\\sum|\\int/.test(action.latex) ? 96 : 70
+    case "note":
+      return 32 + lines(action.text, w - 40, CHAR.note) * 34
+    case "icon":
+      return action.label ? 140 : 104
+    case "bubble":
+      return 44 + lines(action.text, w - 70, CHAR.bubble) * 32
+    case "box":
+      return 36 + lines(action.text, w - 40, CHAR.box) * 32 + (action.sub ? lines(action.sub, w - 40, 11) * 26 : 0)
+    case "graph":
+      return Math.round(w * 0.62) + (action.caption ? 44 : 8)
+  }
 }
 
-function columnsFor(pattern: LayoutPattern, width: number) {
-  if (width < 560) return 1
+const joinable = (a: BoardAction | undefined) => a?.type === "bubble" || a?.type === "box"
+
+function columnsFor(pattern: LayoutPattern, inner: number) {
+  if (inner < 560) return 1
   if (pattern === "comparison_split") return 2
-  if (pattern === "concept_cards") return width >= 1000 ? 3 : 2
+  if (pattern === "concept_cards") return inner >= 840 ? 3 : 2
   return 1
 }
 
 /**
  * Place all actions of a lesson, in order, for a board of `width` pixels.
- * Each action goes into the column that is currently shortest (the first column is the
- * rightmost one), and a heading spans all columns and starts a new row.
+ * A heading spans the column and starts a new row. Other actions go to the shortest
+ * column (the first column is the rightmost one) and are centred in it. A bubble or box
+ * that follows another bubble or box in the same column gets a connector line above it.
  */
 export function layoutLesson(lesson: Pick<Lesson, "layout_pattern" | "steps">, width: number): BoardLayout {
-  const inner = Math.max(240, width - BOARD_PADDING * 2)
-  const cols = columnsFor(lesson.layout_pattern, width)
-  const colWidth = (inner - GAP * (cols - 1)) / cols
-  const colTops = Array.from({ length: cols }, () => BOARD_PADDING)
+  const inner = Math.max(240, Math.min(MAX_COLUMN, width - BOARD_PADDING * 2))
+  const left = Math.max(BOARD_PADDING, (width - inner) / 2)
+  const cols = columnsFor(lesson.layout_pattern, inner)
+  const colGap = 28
+  const colWidth = (inner - colGap * (cols - 1)) / cols
+  const colTops = Array.from({ length: cols }, () => TOP_SPACE)
+  const lastInCol: (BoardAction | undefined)[] = Array.from({ length: cols })
   const items: PlacedAction[] = []
 
   lesson.steps.forEach((step, stepIndex) => {
     step.board_actions?.forEach((action, actionIndex) => {
       const key = `${step.id}:${actionIndex}`
-      if (isFullWidth(action)) {
+      if (action.type === "heading") {
         const top = Math.max(...colTops)
         const h = measure(action, inner)
-        items.push({ key, stepIndex, actionIndex, action, box: { x: BOARD_PADDING, y: top, w: inner, h } })
+        items.push({ key, stepIndex, actionIndex, action, box: { x: left, y: top, w: inner, h }, connectorAbove: 0 })
         colTops.fill(top + h + GAP)
+        lastInCol.fill(action)
         return
       }
       let col = 0
       for (let c = 1; c < cols; c++) if (colTops[c] < colTops[col]) col = c
-      const w = action.type === "icon" ? Math.min(colWidth, 160) : colWidth
+      const w = widthOf(action, colWidth)
       const h = measure(action, w)
-      const x = BOARD_PADDING + col * (colWidth + GAP)
-      items.push({ key, stepIndex, actionIndex, action, box: { x, y: colTops[col], w, h } })
-      colTops[col] += h + GAP
+      const connectorAbove = joinable(action) && joinable(lastInCol[col]) ? CONNECTOR : 0
+      const y = colTops[col] + (connectorAbove ? connectorAbove - GAP : 0)
+      const x = left + col * (colWidth + colGap) + (colWidth - w) / 2
+      items.push({ key, stepIndex, actionIndex, action, box: { x, y, w, h }, connectorAbove })
+      colTops[col] = y + h + GAP
+      lastInCol[col] = action
     })
   })
 
-  return { width, height: Math.max(...colTops) + BOARD_PADDING - GAP, items }
+  return { width, height: Math.max(...colTops) + BOTTOM_SPACE, items }
 }
 
 export function overlaps(a: Box, b: Box) {

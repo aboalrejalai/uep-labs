@@ -37,10 +37,10 @@ The Gemini key lives in `.env.local` as `GEMINI_API_KEY` (git-ignored, server on
 
 The system is a JSON-driven rendering pipeline: no video is streamed and the model draws nothing itself.
 
-1. **Input** (`src/app/page.tsx`): a text question or a photo of a book page, plus the school stage.
+1. **Input** (the board's question bar, `components/board/Composer.tsx`): a typed question, a spoken one (mic), or a photo of a book page, plus the school stage from the account menu.
 2. **API** (`src/app/api/explain/route.ts`): hashes the normalized question with the stage and looks it up in the local disk cache (`.cache/lessons/<hash>.json`). A hit returns the stored lesson straight away.
 3. **Generation:** on a miss, Gemini is called with structured output; the result is validated against the Zod schema in `src/lib/schema.ts` before it is saved or shown. Each step's `say` text goes through TTS into a small audio file under `public/audio/<hash>/`, and its URL and duration are written into the step.
-4. **Playback** (`src/app/session/[id]/page.tsx`): `SmartBoard.tsx` plays the steps in order. For each step it reads the real `audio.duration` and passes it to `ArabicRevealText` and `RoughCanvas`, so writing and drawing end with the sentence. A step with `summon_3d` splits the screen (a panel on mobile) and passes `mode` and `highlight_parts` as props to the lab component under `components/labs3d/`.
+4. **Playback** (`src/app/session/[id]/page.tsx`, `src/app/board/page.tsx`): `components/board/BoardApp.tsx` is a full-screen board over the shell (X back to `/`, sound and account menu top left, the question bar at the bottom). `LessonView.tsx` with `useLessonPlayer.ts` plays the steps in order: for each step it reads the real `audio.duration` and passes it to `BoardItem` (`ArabicRevealText` with the pen, `RoughCanvas`, `GraphSketch`), so writing and drawing end with the sentence; muting keeps the timing. A step with `summon_3d` shows the lab beside the board (a panel on mobile) and passes `mode` and `highlight_parts` as props to the lab component under `components/labs3d/`.
 5. **Interrupt:** a "stop and ask" button pauses the audio and sends the follow-up with the previous steps only; the answer is injected as an extra step into the same session.
 
 ### The lesson contract
@@ -50,7 +50,7 @@ The system is a JSON-driven rendering pipeline: no video is streamed and the mod
 - Lesson: `lesson_id`, `title`, `grade_level`, `layout_pattern`, `steps[]`.
 - `layout_pattern` is one of `flow_vertical`, `comparison_split`, `concept_cards`, `lab_3d_split`. The model picks the pattern only; `src/lib/layoutEngine.ts` computes positions and sizes for the screen width, right to left.
 - Step: `id`, `say`, `audio_url`, `duration_ms`, optional `board_actions[]`, `summon_3d`, `checkpoint`.
-- `board_actions` types in the sample: `heading`, `badge_pair`, `formula` (LaTeX for KaTeX), `note` (with `tone`). Icons are referenced by name from the local SVG library in `src/lib/icons.ts`.
+- `board_actions` types in the sample: `heading`, `badge_pair`, `formula` (LaTeX for KaTeX), `note` (with `tone`). The app adds `text`, `icon`, `bubble`, `box` and `graph` (a standard curve by name). Every shape is a fixed SVG template; icons are referenced by name from `src/lib/icons.ts`.
 - `summon_3d`: `lab_id` (e.g. `electric_circuit`), `mode` (e.g. `series`/`parallel`), `highlight_parts`, `animate_current`, `interactive_controls`.
 - `checkpoint`: `question`, `options`, `correct_index`, `explanation` ("predict before you try").
 

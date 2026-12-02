@@ -1,6 +1,6 @@
 {
   "name": "uep-labs",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,7 +10,6 @@
     "test": "bun test src scripts"
   },
   "dependencies": {
-    "@fontsource/aref-ruqaa-ink": "^5.3.0",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
     "@google/genai": "^3.6.1",
     "@react-three/drei": "^10.7.9",

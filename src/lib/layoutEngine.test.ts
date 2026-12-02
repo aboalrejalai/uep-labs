@@ -44,8 +44,33 @@ describe("layout engine", () => {
 
   test("comparison_split uses two columns on a wide board", () => {
     const layout = layoutLesson({ ...crowded, layout_pattern: "comparison_split" }, 1280)
-    const xs = new Set(layout.items.filter((i) => i.action.type !== "heading").map((i) => i.box.x))
-    expect(xs.size).toBe(2)
+    // Items are centred in their column, so count the column centres.
+    const centres = new Set(layout.items.filter((i) => i.action.type !== "heading").map((i) => Math.round(i.box.x + i.box.w / 2)))
+    expect(centres.size).toBe(2)
+  })
+
+  test("a chain of bubbles and boxes gets connector lines, other items do not", () => {
+    const chain: Lesson = {
+      ...base,
+      layout_pattern: "flow_vertical",
+      steps: [
+        {
+          id: "s1",
+          say: "جملة",
+          board_actions: [
+            { type: "heading", text: "عنوان" },
+            { type: "bubble", text: "سبب" },
+            { type: "box", text: "نتيجة", sub: "شرح قصير" },
+            { type: "graph", curve: "linear", shade_area: true, caption: "رسم" },
+          ],
+        },
+      ],
+    }
+    const [heading, bubble, box, graph] = layoutLesson(chain, 1280).items
+    expect([heading.connectorAbove, bubble.connectorAbove, graph.connectorAbove]).toEqual([0, 0, 0])
+    expect(box.connectorAbove).toBeGreaterThan(0)
+    // The connector fits in the gap between the bubble and the box.
+    expect(box.box.y - box.connectorAbove).toBeGreaterThanOrEqual(bubble.box.y + bubble.box.h)
   })
 
   test("items keep lesson order from top to bottom in one column", () => {

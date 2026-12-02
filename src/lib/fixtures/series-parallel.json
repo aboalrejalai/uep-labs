@@ -9,8 +9,18 @@
       "say": "خلنا نبدأ بالدوائر الكهربائية. عندنا نوعان أساسيان: التوصيل على التوالي، والتوصيل على التوازي.",
       "audio_url": "/demo/step_1.m4a",
       "board_actions": [
-        { "type": "heading", "text": "الدوائر الكهربائية: التوالي والتوازي" },
-        { "type": "badge_pair", "items": ["توالي: مسار واحد", "توازي: عدة مسارات"] }
+        {
+          "type": "heading",
+          "text": "الدوائر الكهربائية: التوالي والتوازي"
+        },
+        {
+          "type": "bubble",
+          "text": "توالي: مسار واحد"
+        },
+        {
+          "type": "bubble",
+          "text": "توازي: عدة مسارات"
+        }
       ]
     },
     {
@@ -18,16 +28,35 @@
       "say": "في التوالي، التيار يمر من البطارية إلى المصباح الأول ثم الثاني، في مسار واحد مغلق.",
       "audio_url": "/demo/step_2.m4a",
       "board_actions": [
-        { "type": "icon", "name": "battery", "label": "البطارية" },
-        { "type": "formula", "latex": "R_{total} = R_1 + R_2" },
-        { "type": "note", "text": "انقطاع أحد المصابيح يطفئ الدائرة كاملة", "tone": "warning" }
+        {
+          "type": "box",
+          "text": "البطارية",
+          "sub": "تدفع التيار في مسار واحد"
+        },
+        {
+          "type": "formula",
+          "latex": "R_{total} = R_1 + R_2"
+        },
+        {
+          "type": "note",
+          "text": "انقطاع أحد المصابيح يطفئ الدائرة كاملة",
+          "tone": "warning"
+        }
       ],
       "summon_3d": {
         "lab_id": "electric_circuit",
         "mode": "series",
-        "highlight_parts": ["battery", "bulb_1", "bulb_2"],
+        "highlight_parts": [
+          "battery",
+          "bulb_1",
+          "bulb_2"
+        ],
         "animate_current": true,
-        "interactive_controls": ["switch_toggle", "voltage_slider", "remove_bulb"]
+        "interactive_controls": [
+          "switch_toggle",
+          "voltage_slider",
+          "remove_bulb"
+        ]
       }
     },
     {
@@ -36,7 +65,11 @@
       "audio_url": "/demo/step_3.m4a",
       "checkpoint": {
         "question": "ماذا يحدث للمصباح الثاني عند إزالة الأول في دائرة التوالي؟",
-        "options": ["ينطفئ فوراً", "تزداد إضاءته", "لا يتأثر"],
+        "options": [
+          "ينطفئ فوراً",
+          "تزداد إضاءته",
+          "لا يتأثر"
+        ],
         "correct_index": 0,
         "explanation": "لأن المسار المغلق ينقطع تماماً فيتوقف مرور التيار."
       }
@@ -46,15 +79,33 @@
       "say": "أما في التوازي، فكل مصباح له فرع خاص به، والتيار يتوزع بين الفروع.",
       "audio_url": "/demo/step_4.m4a",
       "board_actions": [
-        { "type": "formula", "latex": "\\frac{1}{R_{total}} = \\frac{1}{R_1} + \\frac{1}{R_2}" },
-        { "type": "note", "text": "لو انطفأ مصباح، يبقى الثاني مضيئاً", "tone": "success" }
+        {
+          "type": "formula",
+          "latex": "\\frac{1}{R_{total}} = \\frac{1}{R_1} + \\frac{1}{R_2}"
+        },
+        {
+          "type": "graph",
+          "curve": "inverse",
+          "shade_area": true,
+          "x_label": "الفروع",
+          "y_label": "المقاومة",
+          "caption": "كلما زادت الفروع قلّت المقاومة الكلية"
+        }
       ],
       "summon_3d": {
         "lab_id": "electric_circuit",
         "mode": "parallel",
-        "highlight_parts": ["bulb_1", "bulb_2", "wires"],
+        "highlight_parts": [
+          "bulb_1",
+          "bulb_2",
+          "wires"
+        ],
         "animate_current": true,
-        "interactive_controls": ["switch_toggle", "voltage_slider", "remove_bulb"]
+        "interactive_controls": [
+          "switch_toggle",
+          "voltage_slider",
+          "remove_bulb"
+        ]
       }
     },
     {
@@ -62,8 +113,16 @@
       "say": "وعشان كذا، توصيلات بيوتنا كلها على التوازي، حتى لو خرب جهاز تبقى بقية الأجهزة شغالة.",
       "audio_url": "/demo/step_5.m4a",
       "board_actions": [
-        { "type": "icon", "name": "lightbulb_idea", "label": "في البيت" },
-        { "type": "text", "text": "المنازل تستخدم التوازي: كل جهاز يأخذ نفس الجهد ويعمل وحده" }
+        {
+          "type": "icon",
+          "name": "lightbulb_idea",
+          "label": "في البيت"
+        },
+        {
+          "type": "box",
+          "text": "المنازل على التوازي",
+          "sub": "كل جهاز يأخذ نفس الجهد ويعمل وحده"
+        }
       ]
     }
   ]

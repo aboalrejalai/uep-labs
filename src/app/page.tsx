@@ -1,8 +1,30 @@
+import Link from "next/link"
+import { Atom, PenLine, Presentation } from "lucide-react"
+
+// Home: one clear way in. The board itself is a full-screen app at /board.
 export default function HomePage() {
   return (
-    <section className="flex flex-col gap-2">
-      <h1 className="text-2xl font-semibold">اسأل السبورة</h1>
-      <p className="text-muted-foreground">اكتب سؤالك، وتشرحه لك السبورة بالصوت والكتابة.</p>
+    <section className="flex min-h-[70dvh] flex-col items-center justify-center gap-8 py-8 text-center">
+      <div className="flex max-w-2xl flex-col gap-3">
+        <h1 className="text-4xl font-bold md:text-5xl">
+          اسأل، و<span className="text-gradient">السبورة تشرح</span>
+        </h1>
+        <p className="text-lg text-muted-foreground">اكتب سؤالك أو قله بصوتك أو صوّر صفحة من كتابك، وتنكتب السبورة معك وأنت تسمع الشرح.</p>
+      </div>
+      <Link
+        href="/board"
+        className="flex items-center gap-3 rounded-full bg-[#1d1d1f] px-8 py-4 text-lg font-semibold text-white shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition hover:bg-black"
+      >
+        <PenLine className="size-5" /> افتح السبورة
+      </Link>
+      <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
+        <Link href="/session/demo" className="flex items-center gap-2 rounded-full border bg-card px-5 py-2.5 font-medium transition hover:bg-muted">
+          <Presentation className="size-4 text-primary" /> شاهد درساً تجريبياً
+        </Link>
+        <Link href="/lab/circuit" className="flex items-center gap-2 rounded-full border bg-card px-5 py-2.5 font-medium transition hover:bg-muted">
+          <Atom className="size-4 text-primary" /> معمل الدوائر ثلاثي الأبعاد
+        </Link>
+      </div>
     </section>
   )
 }

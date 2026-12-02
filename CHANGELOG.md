@@ -10,8 +10,20 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.3
+
+2026-12-02
+
+- The board is now a full-screen app (`/board`, `/session/<id>`) laid out like the reference app: the X at the top right goes back to the sidebar and header, sound and the account menu (stage, sound, on-screen text) sit at the top left, and the question bar is always at the bottom with a text field, a camera button, a send button and a separate mic button.
+- Questions are asked from the board itself, by typing, by voice or with a photo of a book page; the lesson is generated in place.
+- Board writing uses a big bold Apple system font in place of the Ruqaa handwriting font, and a purple pen follows the writing.
+- New board shapes drawn from SVG templates: yellow bubbles and boxes joined by arrows, and sketched graphs with a shaded area. The demo lesson uses them.
+- Muting keeps the drawing in time with the sentence, and the spoken text can be shown on screen.
+- The home page is reduced to one way in: open the board, watch the demo or open the circuit lab.
 
 ## 0.0.2
 
