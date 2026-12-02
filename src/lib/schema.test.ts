@@ -1,0 +1,36 @@
+import { describe, expect, test } from "bun:test"
+import fixture from "./fixtures/series-parallel.json"
+import { parseLesson } from "./schema"
+
+const clone = () => structuredClone(fixture) as unknown as Record<string, any>
+
+describe("lesson schema", () => {
+  test("the sample lesson parses", () => {
+    const result = parseLesson(fixture)
+    expect(result.success).toBe(true)
+  })
+
+  test("a board action with x/y coordinates is rejected", () => {
+    const lesson = clone()
+    lesson.steps[0].board_actions[0] = { type: "heading", text: "عنوان", x: 50, y: 8 }
+    expect(parseLesson(lesson).success).toBe(false)
+  })
+
+  test("an unknown action type such as free SVG is rejected", () => {
+    const lesson = clone()
+    lesson.steps[0].board_actions.push({ type: "svg", d: "M0 0 L10 10" })
+    expect(parseLesson(lesson).success).toBe(false)
+  })
+
+  test("a checkpoint whose correct answer is outside the options is rejected", () => {
+    const lesson = clone()
+    lesson.steps[2].checkpoint.correct_index = 5
+    expect(parseLesson(lesson).success).toBe(false)
+  })
+
+  test("an unknown layout pattern is rejected", () => {
+    const lesson = clone()
+    lesson.layout_pattern = "free_canvas"
+    expect(parseLesson(lesson).success).toBe(false)
+  })
+})

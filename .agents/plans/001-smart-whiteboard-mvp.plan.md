@@ -94,7 +94,7 @@ State owner: the lesson JSON (server) is the only source. The client keeps only 
   - Done: `bun dev` shows the RTL shell with the Takwin sidebar (logo block "UEP Labs", items: سؤال جديد، دروسي) and header (trigger + breadcrumb); light and dark both use teal `#037272`
   - Check: `bun run build` → pass; open `/` in the browser → sidebar on the right, IBM Plex Sans Arabic, teal primary
   - Files: `package.json`, `src/app/layout.tsx`, `src/app/globals.css`, `components.json`, `src/components/app-sidebar.tsx`, `src/components/site-header.tsx`, `src/components/nav-main.tsx`, `src/components/ui/**`, `CLAUDE.md`, `CHANGELOG.md`
-- [ ] TASK-002 [US1] #2: Lesson contract in Zod matching `docs/schema/lesson-schema.txt`
+- [x] TASK-002 [US1] #2: Lesson contract in Zod matching `docs/schema/lesson-schema.txt`
   - Done: the sample JSON parses; a lesson with x/y or an unknown action type fails
   - Check: `bun test src/lib/schema.test.ts` → pass
   - Files: `src/lib/schema.ts`, `src/lib/schema.test.ts`, `src/lib/fixtures/series-parallel.json`
@@ -167,6 +167,8 @@ Plan review: not run (deadline is 4 Dec 2026; owner reviews the summary directly
 
 ## 9. Implementation Log
 - TASK-001 · #1 · `bun run build` → pass (routes / and /_not-found) · browser localhost:3000 → Takwin shell, sidebar right, teal primary, no console errors on a fresh load · evidence: none saved · deviation: the shell is light only, as Takwin is light only (plan said light and dark); the Takwin skill swap (`.agents/skills/takwin-soft`, `.claude/skills/takwin-soft`, removal of saudi-soft) and `.claude/launch.json`, `.gitignore` are in this commit; sidebar state now loads after hydration to avoid an SSR mismatch
+
+- TASK-002 · #2 · `bun test src/lib/schema.test.ts` → pass (5 pass, 0 fail) · evidence: none · deviation: the sample lesson has 5 steps (the docs sample has 3) and audio paths under `/demo/`; the contract adds `text` and `icon` board actions
 
 ## 10. Review
 
