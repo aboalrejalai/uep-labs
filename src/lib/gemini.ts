@@ -3,6 +3,7 @@ import { GoogleGenAI, ThinkingLevel } from "@google/genai"
 import { DEFAULT_AI, type AiSettings } from "./ai-options"
 import { lessonSchema, type GradeLevel, type Lesson } from "./schema"
 import { modelJsonSchema, systemPrompt, userPrompt } from "./prompt"
+import { toGeminiSchema } from "./gemini-schema"
 
 // Server-only Gemini client. The key is read from GEMINI_API_KEY (.env.local) and never
 // leaves the server: this module is imported only by route handlers.
@@ -12,7 +13,11 @@ export const LESSON_MODEL = process.env.GEMINI_LESSON_MODEL ?? DEFAULT_AI.model
 const THINKING: Record<AiSettings["effort"], ThinkingLevel> = { low: ThinkingLevel.LOW, medium: ThinkingLevel.MEDIUM, high: ThinkingLevel.HIGH }
 // Grounding with Google Search, so answers about books and life topics use real facts.
 // Set GEMINI_SEARCH=off to turn it off; it also turns itself off if the model refuses it.
-let useSearch = process.env.GEMINI_SEARCH !== "off"
+const searchOff = process.env.GEMINI_SEARCH === "off"
+// Models that refused search here (Hydrogen's free tier answers 429): later calls skip it.
+const noSearch = new Set<string>()
+// Lighter models tried once each when the chosen one is busy (503) or out of free quota (429).
+const FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
 
 export class LessonError extends Error {
   constructor(
@@ -31,19 +36,6 @@ export function gemini() {
   return client
 }
 
-/** Gemini's schema support is a subset of JSON Schema: use anyOf, enum instead of const, no $schema. */
-export function toGeminiSchema(node: unknown): unknown {
-  if (Array.isArray(node)) return node.map(toGeminiSchema)
-  if (!node || typeof node !== "object") return node
-  const out: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(node)) {
-    if (k === "$schema") continue
-    if (k === "oneOf") out.anyOf = toGeminiSchema(v)
-    else if (k === "const") out.enum = [v]
-    else out[k] = toGeminiSchema(v)
-  }
-  return out
-}
 
 const RESPONSE_SCHEMA = toGeminiSchema(modelJsonSchema)
 
@@ -62,7 +54,7 @@ export async function generateLesson(input: LessonInput): Promise<Lesson> {
 
     const settings = input.settings ?? DEFAULT_AI
     const model = process.env.GEMINI_LESSON_MODEL ?? settings.model
-    const call = (search: boolean, think: boolean) =>
+    const call = (model: string, search: boolean, think: boolean) =>
       ai.models.generateContent({
         model,
         contents: [{ role: "user", parts }],
@@ -78,24 +70,31 @@ export async function generateLesson(input: LessonInput): Promise<Lesson> {
 
     // Try with search and the chosen thinking effort; step down if the model or plan refuses
     // one of them (for example, search is not in Hydrogen's free tier).
-    const tries: Array<[boolean, boolean]> = useSearch ? [[true, true], [false, true], [false, false]] : [[false, true], [false, false]]
+    const tries: Array<[string, boolean, boolean]> = [
+      ...(!searchOff && !noSearch.has(model) ? [[model, true, true] as [string, boolean, boolean]] : []),
+      [model, false, true],
+      [model, false, false],
+      ...FALLBACK_MODELS.filter((f) => f !== model).map((f) => [f, false, true] as [string, boolean, boolean]),
+    ]
     let text: string | undefined
     let lastError: unknown
-    for (const [search, think] of tries) {
+    for (const [m, search, think] of tries) {
       try {
-        text = (await call(search, think)).text
+        text = (await call(m, search, think)).text
         lastError = undefined
         break
       } catch (err) {
         lastError = err
         const msg = err instanceof Error ? err.message : String(err)
-        console.warn(`[gemini] ${model} failed (search ${search}, thinking ${think}): ${msg.slice(0, 300)}`)
+        console.warn(`[gemini] ${m} failed (search ${search}, thinking ${think}): ${msg.slice(0, 300)}`)
         if (/API key|PERMISSION_DENIED|UNAUTHENTICATED|401|403/i.test(msg)) break
-        if (search && /search|tool|grounding/i.test(msg)) useSearch = false
+        if (search && /search|tool|grounding|RESOURCE_EXHAUSTED|429/i.test(msg)) noSearch.add(m)
       }
     }
     if (lastError) {
       console.error("[gemini] lesson call failed", lastError)
+      if (/UNAVAILABLE|503/.test(String(lastError))) throw new LessonError("نماذج Gemini مزدحمة الآن عند Google. جرّب بعد لحظات.", 503)
+      if (/RESOURCE_EXHAUSTED|429/.test(String(lastError))) throw new LessonError("انتهت الحصة المجانية لهذا النموذج الآن. اختر نموذجاً آخر من قائمة الحساب أو انتظر دقيقة.", 429)
       throw new LessonError("تعذّر الاتصال بنموذج Gemini. تأكد من المفتاح والإنترنت ثم حاول مرة ثانية.", 502)
     }
 

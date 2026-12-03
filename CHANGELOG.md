@@ -10,11 +10,21 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.6](#006) | 2026-12-03 | Real lessons from Gemini with real voice; HUMAIN is the default voice. |
 | [0.0.5](#005) | 2026-12-03 | Pick the Gemini model, thinking effort and the voice (Google or HUMAIN) from the account menu. |
 | [0.0.4](#004) | 2026-12-03 | 122 ready labs, lessons on any topic with pictures and colours, and your own pen on the board. |
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.6
+
+2026-12-03
+
+- Lessons are now generated for real from Gemini with the keys in `.env.local`, spoken, cached and played on the board.
+- The default voice is HUMAIN (Abdullah, Saudi). Google's free voice allows only three sentences a minute, fewer than one lesson needs; it stays in the menu.
+- When the chosen model is busy at Google, the lesson comes from Gemini 3.8 Flash or 3.5 Flash-Lite instead of failing, and busy or used-up limits show a clear Arabic message.
+- Fixed: Gemini refused the lesson format; Google's voice settings were rejected; a lesson whose voice failed was saved silent.
 
 ## 0.0.5
 

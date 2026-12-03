@@ -91,7 +91,8 @@ export async function POST(req: Request) {
     lesson.steps = images.lesson.steps.map((step, i) => ({ ...step, ...steps[i] }))
     bytes += images.bytes
 
-    await writeCachedLesson(key, lesson)
+    // A lesson whose voice failed is not kept, so the next try can speak it.
+    if (ttsFailures === 0) await writeCachedLesson(key, lesson)
     const ms = Date.now() - started
     bytes += Buffer.byteLength(JSON.stringify(lesson))
     console.info(`[explain] ${key} generated in ${ms} ms (lesson ${genMs} ms), ${bytes} bytes, tts failures ${ttsFailures}, images missing ${images.missing}`)

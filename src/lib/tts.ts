@@ -3,7 +3,6 @@ import { execFile } from "node:child_process"
 import { mkdir, writeFile, unlink } from "node:fs/promises"
 import path from "node:path"
 import { promisify } from "node:util"
-import { gemini } from "./gemini"
 import { DEFAULT_AI, GOOGLE_TTS_MODEL, HUMAIN_TTS_MODEL, type AiSettings } from "./ai-options"
 
 const run = promisify(execFile)
@@ -57,16 +56,31 @@ export async function speak(text: string, settings: AiSettings = DEFAULT_AI): Pr
   return settings.voiceProvider === "humain" ? speakHumain(text, settings.humainVoice) : speakGoogle(text, process.env.GEMINI_TTS_VOICE ?? settings.googleVoice)
 }
 
+// A direct REST call: @google/genai 3.6.1 sends speechConfig in a shape the 3.8 TTS models reject.
 async function speakGoogle(text: string, voiceName: string): Promise<Buffer> {
-  const res = await gemini().models.generateContent({
-    model: TTS_MODEL,
-    contents: [{ role: "user", parts: [{ text }] }],
-    config: {
-      responseModalities: ["AUDIO"],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
-    },
-  })
-  const data = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData?.data
+  const key = process.env.GEMINI_API_KEY
+  if (!key) throw new VoiceError("مفتاح Gemini غير موجود. أضف GEMINI_API_KEY في ‎.env.local‎ ثم أعد تشغيل الخادم.")
+  // A busy model (503) gets two more tries. A 429 is the free tier's 3 clips a minute:
+  // waiting would hold the whole lesson, so it fails at once with a hint to use HUMAIN.
+  let res: Response | undefined
+  for (const wait of [0, 3000, 8000]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait))
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "x-goog-api-key": key, "content-type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text }] }],
+        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } },
+      }),
+      signal: AbortSignal.timeout(60_000),
+    })
+    if (res.status !== 503) break
+  }
+  if (!res) throw new Error("Google TTS was not called")
+  if (res.status === 429) throw new VoiceError("صوت Google المجاني يسمح بثلاث جمل في الدقيقة فقط. اختر صوت HUMAIN من قائمة الحساب.")
+  if (!res.ok) throw new Error(`Google TTS ${res.status}: ${(await res.text()).slice(0, 300)}`)
+  const body = (await res.json()) as { candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] } }[] }
+  const data = body.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData?.data
   if (!data) throw new Error("Google TTS returned no audio")
   return toWav(Buffer.from(data, "base64"))
 }

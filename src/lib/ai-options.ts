@@ -34,16 +34,19 @@ export const GOOGLE_VOICES = [
 ] as const
 
 export const HUMAIN_TTS_MODEL = "nebula"
+// mul_abdullah, Saudi male voice (id from TTSClient.listVoices).
+export const HUMAIN_DEFAULT_VOICE = "cabd361b-cb91-4eb6-8d35-c8660bf82e7a"
 
 const ids = <T extends readonly { id: string }[]>(list: T) => list.map((x) => x.id) as [T[number]["id"], ...T[number]["id"][]]
 
 export const aiSettingsSchema = z.object({
   model: z.enum(ids(LESSON_MODELS)).default("gemini-4-hydrogen"),
   effort: z.enum(ids(EFFORTS)).default("medium"),
-  voiceProvider: z.enum(ids(VOICE_PROVIDERS)).default("google"),
+  // HUMAIN is the default: Google's free TTS allows only 3 clips a minute, fewer than one lesson needs.
+  voiceProvider: z.enum(ids(VOICE_PROVIDERS)).default("humain"),
   googleVoice: z.enum(ids(GOOGLE_VOICES)).default("Charon"),
   // A HUMAIN voice profile id (UUID) from /api/voices; empty means HUMAIN's default voice.
-  humainVoice: z.string().max(64).regex(/^[\w-]*$/).default(""),
+  humainVoice: z.string().max(64).regex(/^[\w-]*$/).default(HUMAIN_DEFAULT_VOICE),
 })
 
 export type AiSettings = z.infer<typeof aiSettingsSchema>

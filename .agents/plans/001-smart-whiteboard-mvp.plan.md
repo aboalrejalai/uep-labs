@@ -112,12 +112,12 @@ State owner: the lesson JSON (server) is the only source. The client keeps only 
 - Checkpoint: `bun test` pass. Owner: open `/session/demo` and watch the board write the circuit lesson.
 
 ### Phase 3: Real lessons from Gemini
-- [ ] TASK-005 (high) [US1] #5: `/api/explain` calls Gemini with the JSON schema, validates, and makes one TTS clip per step
+- [x] TASK-005 (high) [US1] #5: `/api/explain` calls Gemini with the JSON schema, validates, and makes one TTS clip per step
   - Done: a question returns a valid lesson with an audio URL and real `duration_ms` per step; the key never reaches the browser; bad JSON retried once then a 502 with an Arabic message
   - Check: `curl -s -X POST localhost:3000/api/explain -d '{"question":"اشرح لي التوالي والتوازي","stage":"secondary"}' | bun scripts/check-lesson.ts` → valid, N steps, total seconds; `grep -r GEMINI .next/static` → nothing
   - Files: `src/app/api/explain/route.ts`, `src/lib/gemini.ts`, `src/lib/prompt.ts`, `src/lib/tts.ts`, `scripts/check-lesson.ts`, `.env.example`
   - Risk: a leaked key costs the owner money; a wrong prompt gives every student wrong physics
-- [ ] TASK-006 [US1] #6: Local disk cache for lessons and audio
+- [x] TASK-006 [US1] #6: Local disk cache for lessons and audio
   - Done: second identical request returns in < 1 s with `"cached":true` and makes no Gemini call; cache files are git-ignored
   - Check: run the TASK-005 curl twice → second has `"cached":true` and < 1000 ms; `git status --short` shows no `.cache` or `public/audio` files
   - Files: `src/lib/cache.ts`, `src/app/api/explain/route.ts`, `.gitignore`
@@ -195,6 +195,12 @@ Plan review: not run (deadline is 4 Dec 2026; owner reviews the summary directly
   - deviation: the server pipeline files that waited for the key (`gemini.ts`, `tts.ts`, `prompt.ts`, `images.ts`, `audioInput.ts`, `normalize.ts`, the route, `scripts/eval.ts`, `docs/eval/cases.json`) are committed here because the settings run through them; TASK-005, 006 and 009 stay unticked until a real run with the key.
   - decision: Gemini 4 Hydrogen's free tier has no Google Search grounding, so the server retries without search and then without thinking. HUMAIN has one TTS model, `nebula` (1500 characters a request, ~14.9K characters free); its voices come from the account through `@humain-voice/sdk` `listVoices`.
 
+
+- TASK-005 · #5 · `curl … {"question":"اشرح لي التوالي والتوازي","stage":"secondary"} | bun scripts/check-lesson.ts` → pass: valid · 5 steps · 5/5 with audio · 44.5 s of speech · generated in 30180 ms · 205 KB · `grep -rlE "GEMINI|HUMAIN_VOICE_API_KEY" .next/static` → nothing · live runs: Hydrogen + Google voice (circuits, 5/5 audio, 248 KB, 21 s); Hydrogen + HUMAIN Abdullah (procrastination, 6/6 audio, 247 KB, 46 s); browser `/session/9bf2…` plays with icons, coloured boxes, bubbles joined by arrows, audio 206, no console errors · evidence: none saved
+  - deviation: the 8-second target is missed: Hydrogen at medium thinking takes 14–42 s for the lesson alone; 3.5 Flash-Lite in the menu is the fast option. Mic question not tried (needs a person speaking).
+  - fixes found in the live run: the draft-7 tuple (`badge_pair`) and the 183-name icon / 122-lab enums made Gemini refuse the schema («too many states»), so `src/lib/gemini-schema.ts` sends a simpler copy (no tuples, limits or long enums; the lists stay in the prompt, Zod still checks); @google/genai 3.6.1 sends `speechConfig` in a shape the 3.8 TTS models reject, so Google TTS is a direct REST call; Hydrogen's free tier answers search with 429, so the model is remembered without search; a busy model (503) falls back to 3.8 Flash, then 3.5 Flash-Lite; a lesson whose voice failed is not cached.
+  - decision: HUMAIN (Abdullah, `mul_abdullah`) is the default voice: Google's free `gemini-3.8-flash-tts` allows 3 requests a minute (measured 429 «limit: 3»), fewer than one lesson's 5–6 clips.
+- TASK-006 · #6 · second identical request → `"cached":true`, 1 ms in the route, 0.004 s by curl · `git check-ignore .cache public/audio` → both ignored · evidence: none saved
 
 ## 10. Review
 
