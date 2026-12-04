@@ -30,9 +30,9 @@ function checkLesson(lesson: Lesson, c: Case, notes: string[]) {
     ok = false
     notes.push(note)
   }
-  const hasLab = lesson.steps.some((s) => s.summon_3d)
-  if (c.lab === true && !hasLab) fail("no 3D lab")
-  if (c.lab === false && hasLab) fail("3D lab on a non-circuit topic")
+  const hasLab = lesson.steps.some((s) => s.summon_3d || s.open_lab)
+  if (c.lab === true && !hasLab) fail("no lab")
+  if (c.lab === false && lesson.steps.some((s) => s.summon_3d)) fail("circuit lab on a non-circuit topic")
   if (c.expect === "lesson" && !lesson.steps.some((s) => s.checkpoint)) fail("no checkpoint")
   const noAudio = lesson.steps.filter((s) => !s.audio_url || !s.duration_ms).length
   if (noAudio) fail(`${noAudio} steps without audio`)
@@ -94,7 +94,7 @@ const under8 = lessons.filter((r) => r.ms <= 8000).length
 const md = `# Evaluation results
 
 Run on ${new Date().toISOString().slice(0, 16).replace("T", " ")} against ${base}, with \`bun scripts/eval.ts\`.
-Models: \`${process.env.GEMINI_LESSON_MODEL ?? "gemini-3.5-flash-lite"}\` for the lesson, \`${process.env.GEMINI_TTS_MODEL ?? "gemini-3.8-flash-lite-tts"}\` for the voice.
+Models: \`${process.env.GEMINI_LESSON_MODEL ?? "gemini-4-hydrogen"}\` for the lesson, HUMAIN \`nebula\` for the voice.
 
 ## Totals
 

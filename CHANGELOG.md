@@ -10,6 +10,7 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.14](#0014) | 2026-12-05 | Version 2 of the video in the aboalrejal look; the evaluation counts PhET labs. |
 | [0.0.13](#0013) | 2026-12-04 | The tools that record and cut the submission video. |
 | [0.0.12](#0012) | 2026-12-04 | The video script; the evaluation run knows about board pages. |
 | [0.0.11](#0011) | 2026-12-04 | Circuit diagrams with flowing current, board pages with a map, answers sized to the question, a picture library. |
@@ -23,6 +24,14 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.14
+
+2026-12-05
+
+- `video/tools/build2.py`, `prep2.py`, `render-overlay.cjs`, `compose2.sh` and `video/comp/overlay.html`: version 2 of the submission video. The take sits in a browser frame on dotted paper, a camera zooms on what is being said, captions pop word by word on Whisper timings, chapter titles, labels, four fact cards and an end card with the team. Sound is the approved aboalrejal pack, no music, at -14 LUFS.
+- Line 13 of the narration now says 100 to 300 KB, the range the evaluation measured (115 to 303 KB). `tts-lines.ts` can re-voice single lines.
+- `scripts/eval.ts` counts a PhET lab (`open_lab`) as the lab a circuit question needs, and names the current models. Latest run: 14 of 16 cases pass; a new lesson takes a median of 26 s, a repeated one comes from the cache in 11 ms or less.
 
 ## 0.0.13
 
