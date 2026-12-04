@@ -10,6 +10,7 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.12](#0012) | 2026-12-04 | The video script; the evaluation run knows about board pages. |
 | [0.0.11](#0011) | 2026-12-04 | Circuit diagrams with flowing current, board pages with a map, answers sized to the question, a picture library. |
 | [0.0.10](#0010) | 2026-12-04 | A white board, and no credit line under the lab. |
 | [0.0.9](#009) | 2026-12-04 | The lab sits on the board in UEP Labs' look; questions only on «اختبرني»; board paper; a full series and parallel lesson. |
@@ -21,6 +22,13 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.12
+
+2026-12-04
+
+- `docs/video-script.md`: the 2–3 minute submission video, scene by scene, with what to show and what to say.
+- `scripts/eval.ts` checks overlap only between items on the same board page.
 
 ## 0.0.11
 

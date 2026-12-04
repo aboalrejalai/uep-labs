@@ -37,9 +37,9 @@ function checkLesson(lesson: Lesson, c: Case, notes: string[]) {
   const noAudio = lesson.steps.filter((s) => !s.audio_url || !s.duration_ms).length
   if (noAudio) fail(`${noAudio} steps without audio`)
   for (const w of [375, 1280]) {
-    const boxes = layoutLesson(lesson, w).items.map((i) => i.box)
-    for (let i = 0; i < boxes.length; i++)
-      for (let j = i + 1; j < boxes.length; j++) if (overlaps(boxes[i], boxes[j])) fail(`overlap at ${w}px`)
+    const placed = layoutLesson(lesson, w).items
+    for (let i = 0; i < placed.length; i++)
+      for (let j = i + 1; j < placed.length; j++) if (placed[i].page === placed[j].page && overlaps(placed[i].box, placed[j].box)) fail(`overlap at ${w}px`)
   }
   const worstSync = Math.min(...lesson.steps.map((s) => drawingEndRatio(s.duration_ms ?? 1, s.board_actions?.length ?? 0)))
   if (worstSync < 0.95) fail(`sync ${(worstSync * 100).toFixed(0)}%`)
