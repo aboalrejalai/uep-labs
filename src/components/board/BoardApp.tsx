@@ -54,7 +54,9 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
   const [error, setError] = React.useState<string | null>(null)
   const [tool, setTool] = React.useState<InkTool>("none")
   const [penColor, setPenColor] = React.useState<string>(PEN_COLORS[1])
-  const ink = useInk(current?.id ?? "blank")
+  // The student's pen keeps one layer per board page (page 0 keeps the lesson's own key).
+  const [page, setPage] = React.useState(0)
+  const ink = useInk(current ? (page ? `${current.id}#p${page}` : current.id) : "blank")
   const [quizOpen, setQuizOpen] = React.useState(false)
   const questions = React.useMemo(() => current?.lesson.steps.flatMap((s) => (s.checkpoint ? [s.checkpoint] : [])) ?? [], [current])
 
@@ -122,6 +124,7 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
           captions={prefs.captions}
           hold={busy}
           paperClassName={paperClass(prefs.paper)}
+          onPage={setPage}
         >
           {layer}
         </LessonView>

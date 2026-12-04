@@ -2,10 +2,13 @@ import "server-only"
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import type { BoardAction, Lesson } from "./schema"
+import { isSafeSvg } from "./svg-safe"
 
 // Finds the real pictures a lesson asks for and saves them next to the lesson, so the board
 // never loads them from the internet again. The model only gives search words.
-// Photos: Wikimedia Commons (free licences, credit kept). Book covers: Open Library.
+// Photos and labelled diagrams: Wikimedia Commons (free licences, credit kept; a diagram's
+// SVG is saved as Commons' PNG rendering). Book covers: Open Library. Clipart: Iconify's
+// open-licence sets (MIT or Apache 2.0), saved as SVG after isSafeSvg.
 
 type ImageAction = Extract<BoardAction, { type: "image" }>
 const UA = "UEPLabs/0.1 (smart whiteboard, hackathon demo)"
@@ -40,6 +43,50 @@ async function findPhoto(query: string) {
     const meta = info.extmetadata ?? {}
     const credit = [strip(meta.Artist?.value ?? ""), meta.LicenseShortName?.value, "Wikimedia Commons"].filter(Boolean).join(" · ")
     return { url: info.thumburl, credit: credit.slice(0, 160) }
+  }
+  return null
+}
+
+/** A labelled drawing (SVG on Commons), fetched as Commons' PNG rendering of it. */
+async function findDiagram(query: string) {
+  const q = new URLSearchParams({
+    action: "query",
+    format: "json",
+    generator: "search",
+    gsrsearch: `${query} filetype:drawing`,
+    gsrnamespace: "6",
+    gsrlimit: "6",
+    prop: "imageinfo",
+    iiprop: "url|mime|extmetadata",
+    iiurlwidth: "640",
+  })
+  const data = await getJson(`https://commons.wikimedia.org/w/api.php?${q}`)
+  const pages = Object.values<{ index: number; imageinfo?: Array<Record<string, unknown>> }>(data?.query?.pages ?? {}).sort((a, b) => a.index - b.index)
+  for (const page of pages) {
+    const info = page.imageinfo?.[0] as { thumburl?: string; mime?: string; extmetadata?: Record<string, { value?: string }> } | undefined
+    if (!info?.thumburl || info.mime !== "image/svg+xml") continue
+    const meta = info.extmetadata ?? {}
+    const credit = [strip(meta.Artist?.value ?? ""), meta.LicenseShortName?.value, "Wikimedia Commons"].filter(Boolean).join(" · ")
+    return { url: info.thumburl, credit: credit.slice(0, 160) }
+  }
+  return null
+}
+
+// Colourful sets first, then plain line icons; all MIT or Apache 2.0.
+const ICON_SETS = ["fluent-emoji-flat", "noto", "flat-color-icons", "streamline-color", "tabler", "mdi"]
+const ICON_LICENCE: Record<string, string> = { noto: "Apache 2.0", mdi: "Apache 2.0" }
+
+/** An open-licence drawing from Iconify's 200,000+ icons, as checked SVG text. */
+async function findClipart(query: string) {
+  const q = new URLSearchParams({ query, limit: "64", prefixes: ICON_SETS.join(",") })
+  const data = (await getJson(`https://api.iconify.design/search?${q}`)) as { icons?: string[] }
+  const icons = (data.icons ?? []).sort((a, b) => ICON_SETS.indexOf(a.split(":")[0]) - ICON_SETS.indexOf(b.split(":")[0]))
+  for (const icon of icons.slice(0, 4)) {
+    const [prefix, name] = icon.split(":")
+    const res = await fetch(`https://api.iconify.design/${prefix}/${name}.svg?height=256`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) })
+    if (!res.ok) continue
+    const svg = await res.text()
+    if (isSafeSvg(svg)) return { svg, credit: `${icon} · Iconify · ${ICON_LICENCE[prefix] ?? "MIT"}` }
   }
   return null
 }
@@ -79,13 +126,25 @@ export async function resolveImages(lesson: Lesson, key: string): Promise<{ less
           if (action.type !== "image") return action
           const clean: ImageAction = { type: "image", kind: action.kind, query: action.query, caption: action.caption }
           try {
-            const found = action.kind === "book_cover" ? await findCover(action.query) : await findPhoto(action.query)
-            if (!found) throw new Error("not found")
-            if (!made) {
+            const ensureDir = async () => {
+              if (made) return
               await mkdir(dir, { recursive: true })
               made = true
             }
-            const name = `${step.id}_${i}.jpg`
+            if (action.kind === "clipart") {
+              const art = await findClipart(action.query)
+              if (!art) throw new Error("not found")
+              await ensureDir()
+              const name = `${step.id}_${i}.svg`
+              await writeFile(join(dir, name), art.svg)
+              bytes += Buffer.byteLength(art.svg)
+              return { ...clean, src: `/lesson-media/${key}/${name}`, credit: art.credit }
+            }
+            const found =
+              action.kind === "book_cover" ? await findCover(action.query) : action.kind === "diagram" ? await findDiagram(action.query) : await findPhoto(action.query)
+            if (!found) throw new Error("not found")
+            await ensureDir()
+            const name = `${step.id}_${i}.${action.kind === "diagram" ? "png" : "jpg"}`
             bytes += await download(found.url, join(dir, name))
             return { ...clean, src: `/lesson-media/${key}/${name}`, credit: found.credit }
           } catch (err) {

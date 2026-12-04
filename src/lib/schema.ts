@@ -14,7 +14,8 @@ export const GRADE_LEVELS = ["primary", "intermediate", "secondary"] as const
 export const NOTE_TONES = ["info", "warning", "success"] as const
 export const INK_COLORS = ["yellow", "pink", "blue", "green", "purple", "orange"] as const
 export const LIST_STYLES = ["check", "number", "dot"] as const
-export const IMAGE_KINDS = ["photo", "book_cover"] as const
+export const IMAGE_KINDS = ["photo", "book_cover", "diagram", "clipart"] as const
+export const CIRCUIT_COMPONENTS = ["bulb", "resistor"] as const
 export const GRAPH_CURVES = ["linear", "quadratic", "cubic", "exponential", "sine", "inverse", "decreasing"] as const
 
 export const LAB_IDS = ["electric_circuit"] as const
@@ -37,8 +38,9 @@ export const boardActionSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("box"), text: text(40), sub: text(60).optional(), color: z.enum(INK_COLORS).optional() }),
   // A short list of 2 to 5 points, ticked, numbered or dotted.
   z.strictObject({ type: z.literal("list"), items: z.array(text(60)).min(2).max(5), style: z.enum(LIST_STYLES) }),
-  // A picture found by the server from the model's search words: a photo (Wikimedia Commons)
-  // or a book cover (Open Library). `src` and `credit` are filled in by the server.
+  // A picture found by the server from the model's search words: a photo or a labelled
+  // diagram (Wikimedia Commons), a book cover (Open Library) or a clipart drawing (Iconify,
+  // open-licence sets). `src` and `credit` are filled in by the server.
   z.strictObject({
     type: z.literal("image"),
     kind: z.enum(IMAGE_KINDS),
@@ -46,6 +48,17 @@ export const boardActionSchema = z.discriminatedUnion("type", [
     caption: text(60).optional(),
     src: z.string().optional(),
     credit: z.string().max(160).optional(),
+  }),
+  // A circuit diagram drawn on the board: a battery and 1 to 3 bulbs or resistors in series or
+  // in parallel, with current flowing. `open` (1-based) takes one component out of the circuit.
+  z.strictObject({
+    type: z.literal("circuit"),
+    arrangement: z.enum(CIRCUIT_MODES),
+    component: z.enum(CIRCUIT_COMPONENTS),
+    count: z.number().int().min(1).max(3),
+    open: z.number().int().min(1).max(3).optional(),
+    labels: z.array(text(10)).max(3).optional(),
+    caption: text(60).optional(),
   }),
   // A sketched graph of a standard curve, optionally with the area under it shaded.
   z.strictObject({

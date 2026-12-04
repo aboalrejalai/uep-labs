@@ -5,6 +5,8 @@
 // settings and the secondary stage, so asking that question on the board opens this lesson.
 //
 //   bun --conditions=react-server scripts/voice-demo.ts series-parallel "التوصيل على التوالي والتوازي"
+//
+// A step that already has its clip keeps it (only the board changed); add --revoice to record all again.
 
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
 import path from "node:path"
@@ -14,7 +16,8 @@ import { lessonKey } from "../src/lib/normalize"
 import { writeCachedLesson } from "../src/lib/cache"
 import { lessonSchema } from "../src/lib/schema"
 
-const [name, question] = process.argv.slice(2)
+const revoice = process.argv.includes("--revoice")
+const [name, question] = process.argv.slice(2).filter((a) => !a.startsWith("--"))
 if (!name) throw new Error("usage: voice-demo.ts <fixture-name> [question]")
 
 const file = path.join("src/lib/fixtures", `${name}.json`)
@@ -23,6 +26,7 @@ const outDir = path.join("public/demo", name)
 await mkdir(outDir, { recursive: true })
 
 for (const step of lesson.steps) {
+  if (!revoice && step.audio_url && step.duration_ms) continue
   const wav = await speak(step.say, DEFAULT_AI)
   const clip = await saveClip(wav, `demo-${name}`, step.id)
   const ext = path.extname(clip.url)

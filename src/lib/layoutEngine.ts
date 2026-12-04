@@ -6,7 +6,9 @@ import type { BoardAction, LayoutPattern, Lesson } from "./schema"
 // Coordinates are pixels inside the board. `x` is measured from the board's RIGHT edge
 // (the start edge in Arabic), so the board renders each box with `right: x; top: y`.
 // Content sits in a centred column (like a teacher writing down the middle of the board),
-// grows downwards, and the board scrolls to follow the pen.
+// grows downwards, and the board scrolls to follow the pen. Every heading after the first
+// starts a new page, the way a teacher wipes the board for a new section: `y` is measured
+// from the top of the item's page.
 
 export type Box = { x: number; y: number; w: number; h: number }
 export type PlacedAction = {
@@ -17,10 +19,22 @@ export type PlacedAction = {
   box: Box
   /** Height of the connector line drawn above this item (joins it to the bubble/box above). */
   connectorAbove: number
+  /** The board page the item is on (0 = first). */
+  page: number
 }
 /** A lab drawn on the board itself, below the writing of the step that opens it. */
-export type PlacedLab = { key: string; stepIndex: number; labId: string; box: Box }
-export type BoardLayout = { width: number; height: number; items: PlacedAction[]; labs: PlacedLab[] }
+export type PlacedLab = { key: string; stepIndex: number; labId: string; box: Box; page: number }
+export type BoardLayout = {
+  width: number
+  /** Height of the tallest page. */
+  height: number
+  items: PlacedAction[]
+  labs: PlacedLab[]
+  /** Height of each page. */
+  pages: number[]
+  /** The page each step writes on. */
+  stepPage: number[]
+}
 
 /** Height of a lab block at width `w`: the simulation (PhET's 1024x618 screen), its title bar. */
 export const labHeight = (w: number) => Math.round(w * 0.6) + 56
@@ -64,7 +78,9 @@ export function widthOf(action: BoardAction, col: number): number {
     case "list":
       return Math.min(col, 520)
     case "image":
-      return Math.min(col, action.kind === "book_cover" ? 220 : 380)
+      return Math.min(col, { book_cover: 220, photo: 380, diagram: 460, clipart: 170 }[action.kind])
+    case "circuit":
+      return Math.min(col, 460)
   }
 }
 
@@ -95,7 +111,10 @@ export function measure(action: BoardAction, w: number): number {
     case "list":
       return 12 + action.items.reduce((sum, item) => sum + lines(item, w - 56, CHAR.text) * 34 + 10, 0)
     case "image":
-      return Math.round(w * (action.kind === "book_cover" ? 1.5 : 0.66)) + (action.caption ? 40 : 10)
+      if (action.kind === "clipart") return Math.round(w * 0.8) + (action.caption ? 40 : 6)
+      return Math.round(w * { book_cover: 1.5, photo: 0.66, diagram: 0.75 }[action.kind]) + (action.caption ? 40 : 10)
+    case "circuit":
+      return Math.round((w * 250) / 420) + (action.caption ? 40 : 8)
   }
 }
 
@@ -116,6 +135,10 @@ function columnsFor(pattern: LayoutPattern, inner: number) {
  */
 export function layoutLesson(lesson: Pick<Lesson, "layout_pattern" | "steps">, width: number): BoardLayout {
   const labs: PlacedLab[] = []
+  const pages: number[] = []
+  const stepPage: number[] = []
+  let page = 0
+  let pageHasContent = false
   const inner = Math.max(240, Math.min(MAX_COLUMN, width - BOARD_PADDING * 2))
   const left = Math.max(BOARD_PADDING, (width - inner) / 2)
   const cols = columnsFor(lesson.layout_pattern, inner)
@@ -125,13 +148,26 @@ export function layoutLesson(lesson: Pick<Lesson, "layout_pattern" | "steps">, w
   const lastInCol: (BoardAction | undefined)[] = Array.from({ length: cols })
   const items: PlacedAction[] = []
 
+  const closePage = () => {
+    pages[page] = Math.max(...colTops) + BOTTOM_SPACE
+  }
+
   lesson.steps.forEach((step, stepIndex) => {
+    if (step.board_actions?.[0]?.type === "heading" && pageHasContent) {
+      closePage()
+      page++
+      colTops.fill(TOP_SPACE)
+      lastInCol.fill(undefined)
+      pageHasContent = false
+    }
+    stepPage[stepIndex] = page
     step.board_actions?.forEach((action, actionIndex) => {
       const key = `${step.id}:${actionIndex}`
+      pageHasContent = true
       if (action.type === "heading") {
         const top = Math.max(...colTops)
         const h = measure(action, inner)
-        items.push({ key, stepIndex, actionIndex, action, box: { x: left, y: top, w: inner, h }, connectorAbove: 0 })
+        items.push({ key, stepIndex, actionIndex, action, box: { x: left, y: top, w: inner, h }, connectorAbove: 0, page })
         colTops.fill(top + h + GAP)
         lastInCol.fill(action)
         return
@@ -143,7 +179,7 @@ export function layoutLesson(lesson: Pick<Lesson, "layout_pattern" | "steps">, w
       const connectorAbove = joinable(action) && joinable(lastInCol[col]) ? CONNECTOR : 0
       const y = colTops[col] + (connectorAbove ? connectorAbove - GAP : 0)
       const x = left + col * (colWidth + colGap) + (colWidth - w) / 2
-      items.push({ key, stepIndex, actionIndex, action, box: { x, y, w, h }, connectorAbove })
+      items.push({ key, stepIndex, actionIndex, action, box: { x, y, w, h }, connectorAbove, page })
       colTops[col] = y + h + GAP
       lastInCol[col] = action
     })
@@ -151,13 +187,15 @@ export function layoutLesson(lesson: Pick<Lesson, "layout_pattern" | "steps">, w
     if (step.open_lab) {
       const top = Math.max(...colTops)
       const h = labHeight(inner)
-      labs.push({ key: `${step.id}:lab`, stepIndex, labId: step.open_lab.lab_id, box: { x: left, y: top, w: inner, h } })
+      labs.push({ key: `${step.id}:lab`, stepIndex, labId: step.open_lab.lab_id, box: { x: left, y: top, w: inner, h }, page })
+      pageHasContent = true
       colTops.fill(top + h + GAP)
       lastInCol.fill(undefined)
     }
   })
 
-  return { width, height: Math.max(...colTops) + BOTTOM_SPACE, items, labs }
+  closePage()
+  return { width, height: Math.max(...pages), items, labs, pages, stepPage }
 }
 
 export function overlaps(a: Box, b: Box) {

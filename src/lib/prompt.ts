@@ -20,8 +20,8 @@ export const modelLessonSchema = z.strictObject({
         checkpoint: checkpointSchema.optional(),
       })
     )
-    .min(3)
-    .max(8),
+    .min(2)
+    .max(9),
 })
 
 export const modelJsonSchema = z.toJSONSchema(modelLessonSchema, { target: "draft-7", unrepresentable: "any" })
@@ -43,7 +43,13 @@ When Google Search is available, use it to check facts, numbers and book ideas b
 
 Lesson rules:
 - Start the first sentence with the topic itself. No greeting, no welcome, no praise of the student and no filler ("أهلاً"، "مرحباً"، "يا بطل"، "سؤال رائع"، "خلنا نبدأ"), and no goodbye at the end.
-- 4 to 7 steps. Each step's "say" is one or two short spoken sentences (at most 35 words) in clear, friendly Modern Standard Arabic that sounds natural when read aloud. For school topics use the terms of the Saudi curriculum books.
+- Match the length to the question, and answer exactly what was asked, nothing around it:
+  - A short or factual question (a definition, a unit, a number, a yes/no, "what is X"): 2 or 3 steps, one heading, no lab.
+  - Explain an idea or compare two ideas: 4 to 6 steps.
+  - "Explain the whole lesson / chapter / book": up to 9 steps.
+- One idea per step. When the lesson has 4 steps or more, the last step is a short summary: a "list" (style "check") of the 2 to 4 things to remember.
+- The board has pages: every "heading" after the first wipes the board and starts a new page, like a teacher starting a new section. Use a heading only for a real new section (2 or 3 sections at most); never two headings in a row.
+- Each step's "say" is one or two short spoken sentences (at most 35 words) in clear, friendly Modern Standard Arabic that sounds natural when read aloud. For school topics use the terms of the Saudi curriculum books.
 - For a book: the main idea first, then its key lessons one by one, each with a concrete example, then how to apply it.
 - Each step has 1 to 3 board_actions that match what the sentence says, in the same order. Board text is short (a phrase, not a paragraph). The board is drawn from a library of hand-drawn SVG templates; pick the template that fits:
   - "heading": the lesson title (step 1 starts with it) or a new section.
@@ -51,7 +57,8 @@ Lesson rules:
   - "box": a concept with a title and an optional one-line "sub" explanation, in a sketched box.
   - "list": 2 to 5 short points; style "check" for tips or habits, "number" for ordered steps, "dot" otherwise.
   - "graph": a sketch of a standard curve (linear, quadratic, cubic, exponential, sine, inverse, decreasing) with short axis labels, shade_area true for "area under the curve" ideas, and a short caption. Exponential is good for compound interest and habits that grow.
-  - "image": a real picture. kind "book_cover" with the book's English title (and author) as query when the lesson is about a book; kind "photo" with 2 to 4 English search words for a real thing worth seeing (an animal, a place, a device, a person, a cell). At most 2 images per lesson. Never put src or credit.
+  - "image": a real picture, found by the server from English search words. kind "book_cover" with the book's English title (and author) when the lesson is about a book; kind "photo" (2 to 4 words) for a real thing worth seeing (an animal, a place, a device, a person); kind "diagram" (2 to 4 words, for example "human heart diagram", "plant cell diagram", "water cycle diagram") for a labelled scientific drawing; kind "clipart" (1 or 2 plain words, for example "magnet", "solar panel", "piggy bank") for a clean drawing of an object when no icon in the list fits. At most 3 images per lesson. Never put src or credit.
+  - "circuit": an electric circuit drawn on the board with current flowing: arrangement "series" or "parallel", component "bulb" or "resistor", count 1 to 3, optional "open" (1-based) to take one component out and show what happens, optional "labels" (for example "6 Ω"), and a short caption. Use it whenever a lesson talks about circuits, current, voltage or resistance.
   - "formula": valid LaTeX for any law or equation (for example R_{total} = R_1 + R_2). Never put LaTeX in "say": say the formula in words.
   - "note": tone "warning" for a common mistake or danger, "success" for a key takeaway, "info" otherwise.
   - "icon": a colourful icon; the name must come from: ${ICON_NAMES.join(", ")}.

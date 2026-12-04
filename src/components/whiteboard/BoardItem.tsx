@@ -3,6 +3,7 @@
 import type { PlacedAction } from "@/lib/layoutEngine"
 import { ArabicRevealText } from "./ArabicRevealText"
 import { GraphSketch } from "./GraphSketch"
+import { CircuitSketch } from "./CircuitSketch"
 import { BoardIcon } from "./BoardIcon"
 import { FILL, INK, TONE } from "./ink"
 import { MathBlock } from "./MathBlock"
@@ -162,17 +163,45 @@ export function BoardItem({ item, timing }: { item: PlacedAction; timing: ItemTi
       )
       break
     }
+    case "circuit": {
+      body = (
+        <div className="flex flex-col items-center gap-1">
+          <CircuitSketch action={action} width={box.w} seed={seed} {...part(0, 0.85)} animate={animate} />
+          {action.caption && <ArabicRevealText text={action.caption} {...part(0.85, 1)} animate={animate} className="text-center text-[18px] leading-[28px] font-semibold" />}
+        </div>
+      )
+      break
+    }
     case "image": {
-      const imgH = Math.round(box.w * (action.kind === "book_cover" ? 1.5 : 0.66))
+      if (action.kind === "clipart") {
+        // An open-licence drawing (Iconify): no frame, like a sticker on the board.
+        body = (
+          <figure className="flex flex-col items-center gap-1">
+            {action.src && (
+              // eslint-disable-next-line @next/next/no-img-element -- saved with the lesson under public/lesson-media
+              <img
+                src={action.src}
+                alt={action.caption ?? action.query}
+                title={action.credit}
+                className={`object-contain ${animate ? "anim-pop" : ""}`}
+                style={{ width: box.w * 0.8, height: box.w * 0.8, ...(animate ? { animationDelay: `${delayMs}ms`, animationDuration: `${Math.round(durationMs * 0.4)}ms` } : {}) }}
+              />
+            )}
+            {action.caption && <ArabicRevealText text={action.caption} {...part(0.45, 1)} animate={animate} className="text-center text-[18px] leading-[28px] font-semibold" />}
+          </figure>
+        )
+        break
+      }
+      const imgH = Math.round(box.w * (action.kind === "book_cover" ? 1.5 : action.kind === "diagram" ? 0.75 : 0.66))
       body = (
         <figure className="flex flex-col items-center gap-2">
           <div
             className={`relative overflow-hidden rounded-xl border-[3px] border-[#1d1d1f] bg-white shadow-[4px_5px_0_rgba(0,0,0,0.85)] ${animate ? "anim-pop" : ""}`}
-            style={{ width: box.w, height: imgH, rotate: action.kind === "book_cover" ? "-2deg" : "1deg", ...(animate ? { animationDelay: `${delayMs}ms`, animationDuration: `${Math.round(durationMs * 0.4)}ms` } : {}) }}
+            style={{ width: box.w, height: imgH, rotate: action.kind === "book_cover" ? "-2deg" : action.kind === "diagram" ? "0deg" : "1deg", ...(animate ? { animationDelay: `${delayMs}ms`, animationDuration: `${Math.round(durationMs * 0.4)}ms` } : {}) }}
           >
             {action.src ? (
               // eslint-disable-next-line @next/next/no-img-element -- saved with the lesson under public/lesson-media
-              <img src={action.src} alt={action.caption ?? action.query} className="size-full object-cover" title={action.credit} />
+              <img src={action.src} alt={action.caption ?? action.query} className={`size-full ${action.kind === "diagram" ? "object-contain p-2" : "object-cover"}`} title={action.credit} />
             ) : (
               <div className="flex size-full items-center justify-center bg-[#fff6d1]">
                 <BoardIcon name={action.kind === "book_cover" ? "closed-book" : "camera"} size={72} />

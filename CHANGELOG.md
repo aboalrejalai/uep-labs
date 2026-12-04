@@ -10,6 +10,7 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.11](#0011) | 2026-12-04 | Circuit diagrams with flowing current, board pages with a map, answers sized to the question, a picture library. |
 | [0.0.10](#0010) | 2026-12-04 | A white board, and no credit line under the lab. |
 | [0.0.9](#009) | 2026-12-04 | The lab sits on the board in UEP Labs' look; questions only on «اختبرني»; board paper; a full series and parallel lesson. |
 | [0.0.8](#008) | 2026-12-04 | Labs open in UEP Labs' own frame, without PhET's bar or loading screen. |
@@ -20,6 +21,17 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.11
+
+2026-12-04
+
+- **Circuit diagrams on the board** (`circuit`): a battery and 1 to 3 bulbs or resistors, in series or in parallel, drawn by hand, then current flows round each closed loop. Taking one out (`open`) shows the difference: in series every bulb goes dark, in parallel only that branch.
+- **Board pages:** each new section (a heading after the first) wipes the board and starts a new page, like a teacher. Page dots at the top go back to earlier pages; the map button (and the end of a lesson) shows the whole board at a glance. The student's pen keeps one layer per page.
+- **Answers sized to the question:** a short question gets 2 or 3 steps, an explanation 4 to 6, a whole chapter up to 9; one idea per step and a summary list at the end. Tried with Gemini: «ما وحدة قياس المقاومة» gave 2 steps in 9.6 s, «اشرح قانون أوم مع مثال» 5 steps with a circuit in 17 s.
+- **Picture library:** besides photos and book covers, `image` can be a labelled `diagram` (Wikimedia Commons, saved as PNG) or `clipart` (Iconify, 200,000+ drawings from MIT or Apache 2.0 sets). Every SVG is checked by `src/lib/svg-safe.ts` (no scripts, handlers or outside links) and shown through `<img>`.
+- The built-in series and parallel lesson draws its circuits: two bulbs in series, the resistor examples, a burnt bulb in series, three bulbs in parallel and one taken out.
+- A lab now slides in once its step's writing is done.
 
 ## 0.0.10
 

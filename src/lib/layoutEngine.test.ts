@@ -26,17 +26,19 @@ describe("layout engine", () => {
       for (const [name, lesson] of [["sample", base], ["crowded", crowded]] as const) {
         test(`${pattern} at ${width}px (${name}): no overlap, all inside the board`, () => {
           const layout = layoutLesson({ ...lesson, layout_pattern: pattern }, width)
-          const boxes = [...layout.items.map((i) => i.box), ...layout.labs.map((l) => l.box)]
-          expect(boxes.length).toBeGreaterThan(0)
-          for (const b of boxes) {
+          const placed = [...layout.items, ...layout.labs]
+          expect(placed.length).toBeGreaterThan(0)
+          for (const { box: b, page } of placed) {
             expect(b.x).toBeGreaterThanOrEqual(0)
             expect(b.y).toBeGreaterThanOrEqual(0)
             expect(b.x + b.w).toBeLessThanOrEqual(width)
-            expect(b.y + b.h).toBeLessThanOrEqual(layout.height)
+            expect(b.y + b.h).toBeLessThanOrEqual(layout.pages[page])
             expect(b.w).toBeGreaterThan(0)
           }
-          for (let i = 0; i < boxes.length; i++)
-            for (let j = i + 1; j < boxes.length; j++) expect(overlaps(boxes[i], boxes[j])).toBe(false)
+          // Items on the same page never overlap.
+          for (let i = 0; i < placed.length; i++)
+            for (let j = i + 1; j < placed.length; j++)
+              if (placed[i].page === placed[j].page) expect(overlaps(placed[i].box, placed[j].box)).toBe(false)
         })
       }
     }
@@ -73,10 +75,12 @@ describe("layout engine", () => {
     expect(box.box.y - box.connectorAbove).toBeGreaterThanOrEqual(bubble.box.y + bubble.box.h)
   })
 
-  test("items keep lesson order from top to bottom in one column", () => {
+  test("items keep lesson order from top to bottom in one column, page by page", () => {
     const layout = layoutLesson({ ...base, layout_pattern: "flow_vertical" }, 375)
-    const ys = layout.items.map((i) => i.box.y)
-    expect([...ys].sort((a, b) => a - b)).toEqual(ys)
+    for (let p = 0; p < layout.pages.length; p++) {
+      const ys = layout.items.filter((i) => i.page === p).map((i) => i.box.y)
+      expect([...ys].sort((a, b) => a - b)).toEqual(ys)
+    }
   })
 })
 
@@ -86,9 +90,22 @@ describe("labs on the board", () => {
     const labSteps = base.steps.flatMap((s, i) => (s.open_lab ? [i] : []))
     expect(layout.labs.map((l) => l.stepIndex)).toEqual(labSteps)
     for (const lab of layout.labs) {
-      const above = layout.items.filter((i) => i.stepIndex <= lab.stepIndex)
+      const above = layout.items.filter((i) => i.stepIndex <= lab.stepIndex && i.page === lab.page)
       for (const item of above) expect(item.box.y + item.box.h).toBeLessThanOrEqual(lab.box.y)
       expect(lab.box.h).toBeGreaterThan(400)
     }
+  })
+})
+
+describe("board pages", () => {
+  test("each heading after the first starts a new page, and steps know their page", () => {
+    const layout = layoutLesson(crowded, 1280)
+    expect(layout.pages.length).toBe(crowded.steps.length)
+    expect(layout.stepPage).toEqual(crowded.steps.map((_, i) => i))
+    for (const item of layout.items) expect(item.page).toBe(item.stepIndex)
+  })
+  test("a lesson with one heading stays on one page", () => {
+    const one = { ...crowded, steps: crowded.steps.map((s, i) => ({ ...s, board_actions: i ? s.board_actions?.slice(1) : s.board_actions })) }
+    expect(layoutLesson(one, 1280).pages.length).toBe(1)
   })
 })
