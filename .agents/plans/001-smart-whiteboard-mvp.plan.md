@@ -202,6 +202,9 @@ Plan review: not run (deadline is 4 Dec 2026; owner reviews the summary directly
   - decision: HUMAIN (Abdullah, `mul_abdullah`) is the default voice: Google's free `gemini-3.8-flash-tts` allows 3 requests a minute (measured 429 «limit: 3»), fewer than one lesson's 5–6 clips.
 - TASK-006 · #6 · second identical request → `"cached":true`, 1 ms in the route, 0.004 s by curl · `git check-ignore .cache public/audio` → both ignored · evidence: none saved
 
+- Owner request 2026-12-04 (no task line; filming day): «ما يظهر في السايد بار … هستوري للدروس السابقة … صمم شعار … في الهيدر … ابحث … وش اللي يميزني» · `bun test` → pass (71) · `bun run lint` → clean · `bun run build` → pass (adds /api/lessons, /icon.svg) · browser `/labs` at 1280 px → «دروسي» lists the 4 saved lessons, logo in header and sidebar · evidence: none saved
+  - decision: the history list lives on the device (`src/lib/history.ts`) and is filled from `/api/lessons` (all lessons saved on this machine); removing hides the lesson from the list and does not delete it. Lessons with a failed voice are now cached too and redone on the next ask.
+
 ## 10. Review
 
 ## 11. Approval

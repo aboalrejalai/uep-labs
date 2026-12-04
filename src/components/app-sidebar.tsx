@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { FlaskConical } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -15,6 +14,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { NavMain } from "@/components/nav-main"
+import { LogoMark } from "@/components/brand/logo"
+import { NavHistory } from "@/components/nav-history"
 import { NAV_GROUPS } from "@/components/app-nav"
 
 // The Takwin club app's sidebar (components/app-sidebar.tsx): right side, icon rail on iPad,
@@ -49,9 +50,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild tooltip="UEP Labs">
               <Link href="/" onClick={closeOnMobile}>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <FlaskConical className="size-4" />
-                </span>
+                <LogoMark />
                 <span className="grid flex-1 text-start text-sm leading-tight">
                   <span className="truncate font-semibold">UEP Labs</span>
                   <span className="truncate text-xs text-muted-foreground">السبورة الذكية</span>
@@ -63,6 +62,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <NavMain groups={NAV_GROUPS} onNavigate={closeOnMobile} />
+        <NavHistory onNavigate={closeOnMobile} />
       </SidebarContent>
       <SidebarFooter>
         <p className="px-2 pb-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">

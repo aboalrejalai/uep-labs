@@ -23,6 +23,7 @@ import { InkLayer } from "./InkLayer"
 import { PEN_COLORS, readPicture, useInk, type InkTool } from "./ink"
 import { Toolbar } from "./Toolbar"
 import { AiMenu } from "./AiMenu"
+import { addToHistory } from "@/lib/history"
 
 const STAGES: { value: GradeLevel; label: string }[] = [
   { value: "primary", label: "ابتدائي" },
@@ -94,6 +95,7 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.lesson) throw new Error(data.error ?? "حدث خطأ. حاول مرة ثانية.")
       setCurrent({ id: data.id, lesson: data.lesson, autoStart: true })
+      addToHistory({ id: data.id, title: data.lesson.title, question: a.question.trim() })
       if (data.voice_warning) setError(data.voice_warning)
       window.history.replaceState(null, "", `/session/${data.id}`)
     } catch (err) {

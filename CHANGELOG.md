@@ -10,12 +10,22 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.7](#007) | 2026-12-04 | «دروسي» in the sidebar keeps every lesson; the UEP Labs logo. |
 | [0.0.6](#006) | 2026-12-03 | Real lessons from Gemini with real voice; HUMAIN is the default voice. |
 | [0.0.5](#005) | 2026-12-03 | Pick the Gemini model, thinking effort and the voice (Google or HUMAIN) from the account menu. |
 | [0.0.4](#004) | 2026-12-03 | 122 ready labs, lessons on any topic with pictures and colours, and your own pen on the board. |
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.7
+
+2026-12-04
+
+- «دروسي» in the sidebar: every lesson you ask for is kept, newest first, and opens again with your pen notes and pictures. Lessons made before, or in another browser on the same machine, show up too. The X beside a lesson takes it off the list.
+- A lesson whose voice failed is still kept, so it stays in the list; asking the same question again makes its voice.
+- The UEP Labs logo: a teal board on a stand with a rising yellow line. It is in the header, the sidebar and the browser tab.
+- `docs/research/competitors-2026-12-04.md`: the closest products (Knowunity, Gauth, ahaboard, Penseum, Learn Your Way, Khanmigo) and what sets UEP Labs apart, with sources.
 
 ## 0.0.6
 
