@@ -10,6 +10,7 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.8](#008) | 2026-12-04 | Labs open in UEP Labs' own frame, without PhET's bar or loading screen. |
 | [0.0.7](#007) | 2026-12-04 | «دروسي» in the sidebar keeps every lesson; the UEP Labs logo. |
 | [0.0.6](#006) | 2026-12-03 | Real lessons from Gemini with real voice; HUMAIN is the default voice. |
 | [0.0.5](#005) | 2026-12-03 | Pick the Gemini model, thinking effort and the voice (Google or HUMAIN) from the account menu. |
@@ -17,6 +18,14 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.8
+
+2026-12-04
+
+- A lab in a lesson opens in UEP Labs' own frame: its title, subject, a restart button and full screen. PhET's loading screen and bottom bar are hidden, so only the experiment shows. This works for the local copies in `public/phet` (same origin); a lab loaded from phet.colorado.edu keeps PhET's look.
+- Each lab opens straight on its first screen.
+- The credit line «محاكاة PhET، جامعة كولورادو بولدر (CC BY 4.0)» stays under the lab, as the licence asks.
 
 ## 0.0.7
 

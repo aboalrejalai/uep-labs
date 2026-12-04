@@ -130,7 +130,7 @@ export function LessonView({
       {activeLab && (
         <div className="relative mx-3 mb-[104px] h-[42dvh] shrink-0 overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.18)] lg:mx-0 lg:me-4 lg:mt-20 lg:mb-[112px] lg:h-auto lg:w-[46%]">
           {phetLab ? (
-            <LabFrame key={phetLab.id} lab={phetLab} />
+            <LabFrame key={phetLab.id} lab={phetLab} header />
           ) : activeLab.kind === "circuit3d" ? (
             <LazyCircuitLab
               key={`${activeLab.stepId}-${activeLab.summon.mode}`}
