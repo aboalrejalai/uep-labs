@@ -15,3 +15,8 @@ public/audio/
 next-env.d.ts
 public/phet/
 public/lesson-media/
+
+# Submission video: footage, voices and renders stay local; the tools and lines are kept
+video/raw/
+video/voice-*/
+video/*.mp4
