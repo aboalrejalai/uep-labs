@@ -66,7 +66,7 @@ export function Toolbar({
               }}
               className={cn("flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm hover:bg-black/5", paper === p.id && "bg-black/5 font-semibold")}
             >
-              <span className={cn("size-7 rounded-md border border-black/15 bg-[#fbf8f1] [background-size:10px_10px]", paperClass(p.id))} />
+              <span className={cn("size-7 rounded-md border border-black/15 bg-[#ffffff] [background-size:10px_10px]", paperClass(p.id))} />
               {p.label}
             </button>
           ))}

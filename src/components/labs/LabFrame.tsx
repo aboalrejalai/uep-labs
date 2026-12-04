@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Maximize2, Minimize2, RotateCcw } from "lucide-react"
+import { Info, Maximize2, Minimize2, RotateCcw } from "lucide-react"
 import { type Lab, SUBJECTS, labIcon, onlineUrl } from "@/lib/labs/catalog"
 import { LogoMark } from "@/components/brand/logo"
 import { cn } from "@/lib/utils"
@@ -12,7 +12,7 @@ import { applySkin, applyTheme, simOf } from "./skin"
  * One PhET simulation in UEP Labs' own frame. The local copy (public/phet, saved by
  * `bun run labs:download`) opens on its first screen in UEP Labs' look (skin.ts): PhET's
  * loading screen and bar hidden, the board's colours and font. Without a local copy it runs from
- * phet.colorado.edu as PhET ships it. The credit line stays, as CC BY 4.0 requires.
+ * phet.colorado.edu as PhET ships it. The CC BY 4.0 credit sits behind the (i) in the lab's title bar.
  */
 export function LabFrame({ lab, header = false, className }: { lab: Lab; header?: boolean; className?: string }) {
   const [src, setSrc] = React.useState<string | null>(null)
@@ -91,6 +91,15 @@ export function LabFrame({ lab, header = false, className }: { lab: Lab; header?
               معمل تفاعلي · <span style={{ color: subject.color }}>{subject.title}</span>
             </p>
           </div>
+          {/* The credit CC BY 4.0 asks for, kept off the board: it shows on hover or tap. */}
+          <span
+            tabIndex={0}
+            title="المحاكاة من PhET Interactive Simulations، جامعة كولورادو بولدر، برخصة CC BY 4.0، معروضة بواجهة UEP Labs."
+            aria-label="مصدر المحاكاة: PhET، جامعة كولورادو بولدر (CC BY 4.0)"
+            className="flex size-9 items-center justify-center rounded-full text-[#8a8a90] hover:bg-black/5"
+          >
+            <Info className="size-4" />
+          </span>
           <button
             type="button"
             onClick={() => setRun((r) => r + 1)}
@@ -132,7 +141,6 @@ export function LabFrame({ lab, header = false, className }: { lab: Lab; header?
         )}
       </div>
 
-      {header && <p className="shrink-0 bg-white py-1 text-center text-[10px] text-[#8a8a90]">محاكاة PhET، جامعة كولورادو بولدر (CC BY 4.0)</p>}
     </div>
   )
 }

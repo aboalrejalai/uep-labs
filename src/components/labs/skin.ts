@@ -1,12 +1,12 @@
 // UEP Labs' look for a running PhET simulation. The local copies in public/phet are served
 // from our own origin, so the page can reach the simulation's objects (window.phet) and
-// restyle it after it starts: hide PhET's bar, paint the background like the board, outline
+// restyle it after it starts: hide PhET's bar, paint the background white like the board, outline
 // the panels in Takwin teal and write every label in the board's font. Nothing in the
 // simulation's code changes; a lab from phet.colorado.edu (another origin) is left as is.
 
 const FONT = '-apple-system, BlinkMacSystemFont, "SF Arabic", system-ui, sans-serif'
 const THEME: Record<string, string> = {
-  screenBackgroundColorProperty: "#fbf8f1",
+  screenBackgroundColorProperty: "#ffffff",
   panelFillProperty: "#ffffff",
   panelStrokeProperty: "#037272",
   highlightStrokeProperty: "#ffd84d",

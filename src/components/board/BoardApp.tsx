@@ -157,7 +157,7 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
       {quizOpen && questions.length > 0 && <QuizPanel key={`quiz:${current?.id}`} questions={questions} onClose={() => setQuizOpen(false)} />}
 
       {busy && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-[#fbf8f1]/85 pb-28 backdrop-blur-[2px]" role="status">
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-[#ffffff]/85 pb-28 backdrop-blur-[2px]" role="status">
           <PenIcon className="pen-bob size-14" />
           <p className="font-board text-2xl">{PHASES[phase]}</p>
         </div>

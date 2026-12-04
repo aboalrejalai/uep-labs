@@ -10,6 +10,7 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.10](#0010) | 2026-12-04 | A white board, and no credit line under the lab. |
 | [0.0.9](#009) | 2026-12-04 | The lab sits on the board in UEP Labs' look; questions only on «اختبرني»; board paper; a full series and parallel lesson. |
 | [0.0.8](#008) | 2026-12-04 | Labs open in UEP Labs' own frame, without PhET's bar or loading screen. |
 | [0.0.7](#007) | 2026-12-04 | «دروسي» in the sidebar keeps every lesson; the UEP Labs logo. |
@@ -19,6 +20,13 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.10
+
+2026-12-04
+
+- The board is white, like a real whiteboard, and so is the lab's background.
+- The PhET credit line under the lab is gone; the credit CC BY 4.0 asks for now sits behind an (i) in the lab's title bar and on the library's lab page.
 
 ## 0.0.9
 

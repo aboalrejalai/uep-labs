@@ -22,8 +22,8 @@ export type PlacedAction = {
 export type PlacedLab = { key: string; stepIndex: number; labId: string; box: Box }
 export type BoardLayout = { width: number; height: number; items: PlacedAction[]; labs: PlacedLab[] }
 
-/** Height of a lab block at width `w`: the simulation (PhET's 1024x618 screen), its title bar and credit line. */
-export const labHeight = (w: number) => Math.round(w * 0.6) + 76
+/** Height of a lab block at width `w`: the simulation (PhET's 1024x618 screen), its title bar. */
+export const labHeight = (w: number) => Math.round(w * 0.6) + 56
 
 export const BOARD_PADDING = 24
 export const TOP_SPACE = 76 // room for the floating buttons at the top of the board

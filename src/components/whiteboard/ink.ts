@@ -9,7 +9,7 @@ export const INK = {
   red: "#e5484d",
   green: "#1f9d55",
   blue: "#2f6fe4",
-  paper: "#fbf8f1",
+  paper: "#ffffff",
 } as const
 
 export const TONE = { warning: INK.red, success: INK.green, info: INK.blue } as const

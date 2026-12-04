@@ -273,7 +273,7 @@ html {
 
 /* Cream paper, like the reference app. */
 .board-surface {
-  background-color: #fbf8f1;
+  background-color: #ffffff;
 }
 /* Board paper (components/board/paper.ts): drawn on the scrolling board so it moves with the writing. */
 .paper-plain,
