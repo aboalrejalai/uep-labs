@@ -18,7 +18,12 @@ export type PlacedAction = {
   /** Height of the connector line drawn above this item (joins it to the bubble/box above). */
   connectorAbove: number
 }
-export type BoardLayout = { width: number; height: number; items: PlacedAction[] }
+/** A lab drawn on the board itself, below the writing of the step that opens it. */
+export type PlacedLab = { key: string; stepIndex: number; labId: string; box: Box }
+export type BoardLayout = { width: number; height: number; items: PlacedAction[]; labs: PlacedLab[] }
+
+/** Height of a lab block at width `w`: the simulation (PhET's 1024x618 screen), its title bar and credit line. */
+export const labHeight = (w: number) => Math.round(w * 0.6) + 76
 
 export const BOARD_PADDING = 24
 export const TOP_SPACE = 76 // room for the floating buttons at the top of the board
@@ -70,8 +75,11 @@ export function measure(action: BoardAction, w: number): number {
       return 30 + lines(action.text, w - 20, CHAR.heading) * 50
     case "text":
       return 12 + lines(action.text, w - 16, CHAR.text) * 36
-    case "badge_pair":
-      return w < 420 ? 2 * 56 + 12 : 62
+    case "badge_pair": {
+      // Same pill widths as BoardItem: the two pills stack when they do not fit on one line.
+      const [a, b] = action.items.map((t) => Math.min(w, Math.max(160, t.length * 14 + 64)))
+      return a + b + 12 > w ? 2 * 56 + 12 : 62
+    }
     case "formula":
       return /\\frac|\\sum|\\int/.test(action.latex) ? 96 : 70
     case "note":
@@ -107,6 +115,7 @@ function columnsFor(pattern: LayoutPattern, inner: number) {
  * that follows another bubble or box in the same column gets a connector line above it.
  */
 export function layoutLesson(lesson: Pick<Lesson, "layout_pattern" | "steps">, width: number): BoardLayout {
+  const labs: PlacedLab[] = []
   const inner = Math.max(240, Math.min(MAX_COLUMN, width - BOARD_PADDING * 2))
   const left = Math.max(BOARD_PADDING, (width - inner) / 2)
   const cols = columnsFor(lesson.layout_pattern, inner)
@@ -138,9 +147,17 @@ export function layoutLesson(lesson: Pick<Lesson, "layout_pattern" | "steps">, w
       colTops[col] = y + h + GAP
       lastInCol[col] = action
     })
+    // A step that opens a lab puts it on the board, the full column wide, under its writing.
+    if (step.open_lab) {
+      const top = Math.max(...colTops)
+      const h = labHeight(inner)
+      labs.push({ key: `${step.id}:lab`, stepIndex, labId: step.open_lab.lab_id, box: { x: left, y: top, w: inner, h } })
+      colTops.fill(top + h + GAP)
+      lastInCol.fill(undefined)
+    }
   })
 
-  return { width, height: Math.max(...colTops) + BOTTOM_SPACE, items }
+  return { width, height: Math.max(...colTops) + BOTTOM_SPACE, items, labs }
 }
 
 export function overlaps(a: Box, b: Box) {

@@ -275,6 +275,27 @@ html {
 .board-surface {
   background-color: #fbf8f1;
 }
+/* Board paper (components/board/paper.ts): drawn on the scrolling board so it moves with the writing. */
+.paper-plain,
+.paper-lined,
+.paper-dotted,
+.paper-grid {
+  background-attachment: local;
+}
+.paper-lined {
+  background-image: linear-gradient(to bottom, transparent 39px, rgba(3, 114, 114, 0.16) 39px, rgba(3, 114, 114, 0.16) 40px);
+  background-size: 100% 40px;
+}
+.paper-dotted {
+  background-image: radial-gradient(circle, rgba(29, 29, 31, 0.22) 1.4px, transparent 1.6px);
+  background-size: 28px 28px;
+}
+.paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(3, 114, 114, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(3, 114, 114, 0.1) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
 /* Board writing: Apple's system font (SF Arabic on Apple devices), big and bold. */
 .font-hand,
 .font-board {
@@ -333,4 +354,15 @@ html {
   .anim-reveal-rtl, .anim-reveal-ltr, .anim-draw, .anim-pop { animation-duration: 1ms !important; }
   .anim-pen { display: none; }
   .anim-fade { animation-duration: 1ms !important; }
+}
+
+/* A lab arriving on the board. */
+@keyframes lab-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+.lab-enter {
+  animation: lab-enter 0.5s ease-out both;
 }

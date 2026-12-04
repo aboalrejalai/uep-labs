@@ -10,6 +10,7 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.9](#009) | 2026-12-04 | The lab sits on the board in UEP Labs' look; questions only on «اختبرني»; board paper; a full series and parallel lesson. |
 | [0.0.8](#008) | 2026-12-04 | Labs open in UEP Labs' own frame, without PhET's bar or loading screen. |
 | [0.0.7](#007) | 2026-12-04 | «دروسي» in the sidebar keeps every lesson; the UEP Labs logo. |
 | [0.0.6](#006) | 2026-12-03 | Real lessons from Gemini with real voice; HUMAIN is the default voice. |
@@ -18,6 +19,18 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.9
+
+2026-12-04
+
+- The lab is drawn on the board itself, under the step that opens it, instead of splitting the screen. The board scrolls to it.
+- The lab wears UEP Labs' look: the board's cream background, Takwin teal panel outlines, a yellow highlight and the board's font on every label (`components/labs/skin.ts`). The simulation's code is not changed; the look is applied to the running copy from our own origin.
+- Questions no longer stop the lesson. A «اختبرني» button in the toolbar opens them one at a time, with the score at the end.
+- Board paper from the toolbar: plain, lined, dotted (the default) or grid. It scrolls with the writing and is remembered.
+- Lessons start with the topic: no greeting, no "يا بطل", no goodbye.
+- The built-in lesson «التوصيل على التوالي والتوازي» (`/session/demo`) is rewritten in 10 steps with worked examples (6 Ω and 3 Ω with a 9 V battery, in series and in parallel), 4 questions and the lab at the end, voiced with HUMAIN. Asking the same question on the board with the default settings opens it. `scripts/voice-demo.ts` records a demo lesson's voice.
+- Fix: a long badge pair no longer runs into the item under it.
 
 ## 0.0.8
 

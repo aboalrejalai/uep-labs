@@ -4,12 +4,13 @@ import * as React from "react"
 import type { Lesson } from "@/lib/schema"
 import { estimateDurationMs } from "@/components/whiteboard/timing"
 
-export type PlayerStatus = "ready" | "loading" | "playing" | "paused" | "checkpoint" | "ended"
+export type PlayerStatus = "ready" | "loading" | "playing" | "paused" | "ended"
 
 /**
  * Plays a lesson step by step. For each step it loads the audio clip and reads its real
  * duration, which the board uses to time the drawing. Muting keeps the audio running
  * silently, so the drawing stays in sync; with no clip, a timer of the estimated length runs.
+ * The lesson plays straight through; its checkpoint questions wait in the quiz panel.
  */
 export function useLessonPlayer(lesson: Lesson, muted: boolean) {
   const audioRef = React.useRef<HTMLAudioElement | null>(null)
@@ -87,9 +88,9 @@ export function useLessonPlayer(lesson: Lesson, muted: boolean) {
 
   React.useLayoutEffect(() => {
     stepEndedRef.current = () => {
+      // Questions never stop the lesson: the student opens them with «اختبرني».
       clearTimer()
-      if (step?.checkpoint) setStatus("checkpoint")
-      else advance()
+      advance()
     }
   })
 

@@ -26,7 +26,7 @@ describe("layout engine", () => {
       for (const [name, lesson] of [["sample", base], ["crowded", crowded]] as const) {
         test(`${pattern} at ${width}px (${name}): no overlap, all inside the board`, () => {
           const layout = layoutLesson({ ...lesson, layout_pattern: pattern }, width)
-          const boxes = layout.items.map((i) => i.box)
+          const boxes = [...layout.items.map((i) => i.box), ...layout.labs.map((l) => l.box)]
           expect(boxes.length).toBeGreaterThan(0)
           for (const b of boxes) {
             expect(b.x).toBeGreaterThanOrEqual(0)
@@ -77,5 +77,18 @@ describe("layout engine", () => {
     const layout = layoutLesson({ ...base, layout_pattern: "flow_vertical" }, 375)
     const ys = layout.items.map((i) => i.box.y)
     expect([...ys].sort((a, b) => a - b)).toEqual(ys)
+  })
+})
+
+describe("labs on the board", () => {
+  test("a step with open_lab gets a full-width lab block under its writing", () => {
+    const layout = layoutLesson(base, 1280)
+    const labSteps = base.steps.flatMap((s, i) => (s.open_lab ? [i] : []))
+    expect(layout.labs.map((l) => l.stepIndex)).toEqual(labSteps)
+    for (const lab of layout.labs) {
+      const above = layout.items.filter((i) => i.stepIndex <= lab.stepIndex)
+      for (const item of above) expect(item.box.y + item.box.h).toBeLessThanOrEqual(lab.box.y)
+      expect(lab.box.h).toBeGreaterThan(400)
+    }
   })
 })

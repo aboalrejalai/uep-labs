@@ -5,15 +5,13 @@ import { Maximize2, Minimize2, RotateCcw } from "lucide-react"
 import { type Lab, SUBJECTS, labIcon, onlineUrl } from "@/lib/labs/catalog"
 import { LogoMark } from "@/components/brand/logo"
 import { cn } from "@/lib/utils"
+import { applySkin, applyTheme, simOf } from "./skin"
 
-// The PhET globals the frame touches. The local copy is served from our own origin, so the
-// page can reach the running simulation and hide the PhET bar under it.
-type PhetWindow = Window & { phet?: { joist?: { sim?: { navigationBar?: { visible: boolean } } } } }
 
 /**
  * One PhET simulation in UEP Labs' own frame. The local copy (public/phet, saved by
- * `bun run labs:download`) opens on its first screen with PhET's loading screen and bottom
- * bar hidden, so only the experiment shows. Without a local copy it runs from
+ * `bun run labs:download`) opens on its first screen in UEP Labs' look (skin.ts): PhET's
+ * loading screen and bar hidden, the board's colours and font. Without a local copy it runs from
  * phet.colorado.edu as PhET ships it. The credit line stays, as CC BY 4.0 requires.
  */
 export function LabFrame({ lab, header = false, className }: { lab: Lab; header?: boolean; className?: string }) {
@@ -35,32 +33,36 @@ export function LabFrame({ lab, header = false, className }: { lab: Lab; header?
     }
   }, [lab])
 
-  // Wait for the simulation to be built, hide its bar, then show it.
+  // Wait for the simulation to be built, dress it in our look, then show it. The skin runs
+  // again every second and a half, so labels the student adds get the font too.
   React.useEffect(() => {
     if (!src) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a new run starts hidden behind our loader
     setReady(false)
     if (!src.startsWith("/")) return // phet.colorado.edu: other origin, shown on load
     let tries = 0
+    let keep: number | undefined
     const timer = window.setInterval(() => {
       tries++
-      try {
-        const sim = (frame.current?.contentWindow as PhetWindow | null)?.phet?.joist?.sim
-        const splash = frame.current?.contentDocument?.getElementById("splash-container")
-        if (sim?.navigationBar && !splash) {
-          sim.navigationBar.visible = false
-          window.clearInterval(timer)
-          setReady(true)
-        }
-      } catch {
-        // Not reachable yet.
-      }
-      if (tries > 150) {
+      const phet = simOf(frame.current)
+      if (phet) {
+        window.clearInterval(timer)
+        applyTheme(phet)
+        applySkin(phet)
+        setReady(true)
+        keep = window.setInterval(() => {
+          const p = simOf(frame.current)
+          if (p) applySkin(p)
+        }, 1500)
+      } else if (tries > 150) {
         window.clearInterval(timer)
         setReady(true)
       }
     }, 100)
-    return () => window.clearInterval(timer)
+    return () => {
+      window.clearInterval(timer)
+      window.clearInterval(keep)
+    }
   }, [src, run])
 
   React.useEffect(() => {

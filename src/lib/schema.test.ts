@@ -26,7 +26,7 @@ describe("lesson schema", () => {
 
   test("a checkpoint whose correct answer is outside the options is rejected", () => {
     const lesson = clone()
-    lesson.steps[2].checkpoint.correct_index = 5
+    lesson.steps.find((s: { checkpoint?: unknown }) => s.checkpoint).checkpoint.correct_index = 5
     expect(parseLesson(lesson).success).toBe(false)
   })
 

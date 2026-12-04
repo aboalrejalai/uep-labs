@@ -3,11 +3,12 @@
 import * as React from "react"
 import type { GradeLevel } from "@/lib/schema"
 import { DEFAULT_AI, aiSettingsSchema, type AiSettings } from "@/lib/ai-options"
+import { PAPERS, type Paper } from "./paper"
 
-export type Prefs = { stage: GradeLevel; muted: boolean; captions: boolean; ai: AiSettings }
+export type Prefs = { stage: GradeLevel; muted: boolean; captions: boolean; ai: AiSettings; paper: Paper }
 
 const KEY = "uep_board_prefs"
-const DEFAULTS: Prefs = { stage: "secondary", muted: false, captions: false, ai: DEFAULT_AI }
+const DEFAULTS: Prefs = { stage: "secondary", muted: false, captions: false, ai: DEFAULT_AI, paper: "dotted" }
 
 /** Board settings kept in localStorage. Read after hydration so server and client HTML match. */
 export function usePrefs() {
@@ -16,8 +17,14 @@ export function usePrefs() {
   React.useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Prefs> | null
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of saved settings after hydration
-      if (saved) setPrefs({ ...DEFAULTS, ...saved, ai: aiSettingsSchema.catch(DEFAULT_AI).parse(saved.ai ?? {}) })
+      if (saved)
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of saved settings after hydration
+        setPrefs({
+          ...DEFAULTS,
+          ...saved,
+          ai: aiSettingsSchema.catch(DEFAULT_AI).parse(saved.ai ?? {}),
+          paper: PAPERS.some((p) => p.id === saved.paper) ? (saved.paper as Paper) : DEFAULTS.paper,
+        })
     } catch {
       // Broken JSON: keep the defaults.
     }

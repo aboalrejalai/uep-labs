@@ -24,6 +24,9 @@ import { PEN_COLORS, readPicture, useInk, type InkTool } from "./ink"
 import { Toolbar } from "./Toolbar"
 import { AiMenu } from "./AiMenu"
 import { addToHistory } from "@/lib/history"
+import { QuizPanel } from "@/components/whiteboard/QuizPanel"
+import { paperClass } from "./paper"
+import { cn } from "@/lib/utils"
 
 const STAGES: { value: GradeLevel; label: string }[] = [
   { value: "primary", label: "ابتدائي" },
@@ -52,6 +55,8 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
   const [tool, setTool] = React.useState<InkTool>("none")
   const [penColor, setPenColor] = React.useState<string>(PEN_COLORS[1])
   const ink = useInk(current?.id ?? "blank")
+  const [quizOpen, setQuizOpen] = React.useState(false)
+  const questions = React.useMemo(() => current?.lesson.steps.flatMap((s) => (s.checkpoint ? [s.checkpoint] : [])) ?? [], [current])
 
   // A picture the student adds lands in the middle of what they are looking at.
   async function addPicture(file: File) {
@@ -95,6 +100,7 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.lesson) throw new Error(data.error ?? "حدث خطأ. حاول مرة ثانية.")
       setCurrent({ id: data.id, lesson: data.lesson, autoStart: true })
+      setQuizOpen(false)
       addToHistory({ id: data.id, title: data.lesson.title, question: a.question.trim() })
       if (data.voice_warning) setError(data.voice_warning)
       window.history.replaceState(null, "", `/session/${data.id}`)
@@ -108,11 +114,19 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
   return (
     <div className="board-surface fixed inset-0 z-50 overflow-hidden text-[#1d1d1f]" dir="rtl">
       {current ? (
-        <LessonView key={current.id} lesson={current.lesson} autoStart={current.autoStart} muted={prefs.muted} captions={prefs.captions} hold={busy}>
+        <LessonView
+          key={current.id}
+          lesson={current.lesson}
+          autoStart={current.autoStart}
+          muted={prefs.muted}
+          captions={prefs.captions}
+          hold={busy}
+          paperClassName={paperClass(prefs.paper)}
+        >
           {layer}
         </LessonView>
       ) : (
-        <div data-board-scroll className="absolute inset-0">
+        <div data-board-scroll className={cn("absolute inset-0", paperClass(prefs.paper))}>
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 pb-28">
             {!busy && !ink.items.length && (
               <p className="font-board max-w-xl text-center text-[32px] leading-[1.4] text-[#1d1d1f] md:text-[44px]">
@@ -133,7 +147,14 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
         onPicture={(f) => void addPicture(f)}
         onUndo={ink.undo}
         onClear={ink.clear}
+        paper={prefs.paper}
+        onPaper={(paper) => setPrefs({ paper })}
+        quizCount={questions.length}
+        quizOpen={quizOpen}
+        onQuiz={() => setQuizOpen((v) => !v)}
       />
+
+      {quizOpen && questions.length > 0 && <QuizPanel key={`quiz:${current?.id}`} questions={questions} onClose={() => setQuizOpen(false)} />}
 
       {busy && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-[#fbf8f1]/85 pb-28 backdrop-blur-[2px]" role="status">
