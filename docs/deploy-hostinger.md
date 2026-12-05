@@ -5,7 +5,7 @@ The app is a normal Next.js server. A Hostinger plan that runs **Node.js apps** 
 ## What the server needs
 
 - **Node.js 22** (Next.js 16 needs at least 20.9).
-- Build command `npm run build`, start command `npm start`. Hostinger sets `PORT` itself.
+- Build command `npm run build` (it runs `next build --webpack`, because the build server cannot run Next's native compiler), start command `npm start`. Hostinger sets `PORT` itself.
 - **A disk the app can write to.** Lessons are cached in `.cache/lessons/`, and the audio and pictures of each lesson are saved under `public/audio/` and `public/lesson-media/`. They are served through `/api/files/...`, because `next start` serves only the files that existed at build time. A redeploy may clear this cache; the lessons are then made again.
 - **ffmpeg (optional).** With it, lesson audio is compressed to AAC. Without it, the WAV files are kept, which is about four times bigger but works.
 - **No PhET download.** `public/phet/` (370 MB) is not uploaded, so the labs load from phet.colorado.edu.

@@ -1,10 +1,10 @@
 {
   "name": "uep-labs",
-  "version": "0.0.15",
+  "version": "0.0.16",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "bun test src scripts",
@@ -35,6 +35,7 @@
   },
   "devDependencies": {
     "@iconify-json/fluent-emoji-flat": "^1.2.6",
+    "@tailwindcss/postcss": "4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bun": "latest",
     "@types/katex": "^0.16.8",
