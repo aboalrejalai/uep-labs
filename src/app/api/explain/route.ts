@@ -22,7 +22,8 @@ const b64Max = (bytes: number) => Math.ceil((bytes * 4) / 3)
 const bodySchema = z
   .object({
     question: z.string().trim().max(500).default(""),
-    stage: z.enum(GRADE_LEVELS),
+    // Optional: without it the model works out the level from the question.
+    stage: z.enum(GRADE_LEVELS).optional(),
     // Model, thinking effort and voice chosen in the board's account menu.
     settings: aiSettingsSchema.default(aiSettingsSchema.parse({})),
     image: z
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "طلب غير صالح." }, { status: 400 })
   }
 
-  const key = lessonKey(body.question, `${body.stage}|${settingsKey(body.settings)}`, body.image?.base64, body.audio?.base64)
+  const key = lessonKey(body.question, `${body.stage ?? "auto"}|${settingsKey(body.settings)}`, body.image?.base64, body.audio?.base64)
   const cached = await readCachedLesson(key)
   // A saved lesson with a missing voice clip is made again, so asking twice can fix it.
   if (cached && cached.steps.every((s) => s.audio_url)) {

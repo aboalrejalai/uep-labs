@@ -40,7 +40,7 @@ export function gemini() {
 const RESPONSE_SCHEMA = toGeminiSchema(modelJsonSchema)
 
 type Media = { mimeType: string; base64: string }
-export type LessonInput = { question: string; stage: GradeLevel; image?: Media; audio?: Media; settings?: AiSettings }
+export type LessonInput = { question: string; stage?: GradeLevel; image?: Media; audio?: Media; settings?: AiSettings }
 
 /** Ask Gemini for a lesson script. Invalid output is retried once with the validation errors. */
 export async function generateLesson(input: LessonInput): Promise<Lesson> {
@@ -105,7 +105,7 @@ export async function generateLesson(input: LessonInput): Promise<Lesson> {
       feedback = "\n\nYour previous answer was not valid JSON. Return only the JSON lesson."
       continue
     }
-    const parsed = lessonSchema.safeParse({ ...(json as object), grade_level: input.stage })
+    const parsed = lessonSchema.safeParse({ ...(json as object), ...(input.stage && { grade_level: input.stage }) })
     if (parsed.success) return parsed.data
     console.warn(`[gemini] attempt ${attempt} failed validation`, parsed.error.issues.slice(0, 5))
     feedback = `\n\nYour previous answer broke these rules, fix them: ${parsed.error.issues

@@ -1,14 +1,13 @@
 "use client"
 
 import * as React from "react"
-import type { GradeLevel } from "@/lib/schema"
-import { DEFAULT_AI, aiSettingsSchema, type AiSettings } from "@/lib/ai-options"
+import { DEFAULT_AI, aiSettingsSchema, withFixedModel, type AiSettings } from "@/lib/ai-options"
 import { PAPERS, type Paper } from "./paper"
 
-export type Prefs = { stage: GradeLevel; muted: boolean; captions: boolean; ai: AiSettings; paper: Paper }
+export type Prefs = { muted: boolean; captions: boolean; ai: AiSettings; paper: Paper }
 
 const KEY = "uep_board_prefs"
-const DEFAULTS: Prefs = { stage: "secondary", muted: false, captions: false, ai: DEFAULT_AI, paper: "dotted" }
+const DEFAULTS: Prefs = { muted: false, captions: false, ai: DEFAULT_AI, paper: "dotted" }
 
 /** Board settings kept in localStorage. Read after hydration so server and client HTML match. */
 export function usePrefs() {
@@ -22,7 +21,7 @@ export function usePrefs() {
         setPrefs({
           ...DEFAULTS,
           ...saved,
-          ai: aiSettingsSchema.catch(DEFAULT_AI).parse(saved.ai ?? {}),
+          ai: withFixedModel(aiSettingsSchema.catch(DEFAULT_AI).parse(saved.ai ?? {})),
           paper: PAPERS.some((p) => p.id === saved.paper) ? (saved.paper as Paper) : DEFAULTS.paper,
         })
     } catch {

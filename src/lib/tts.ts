@@ -109,7 +109,7 @@ async function speakHumain(text: string, voiceId: string): Promise<Buffer> {
 
 /**
  * Save a clip under public/audio/<dir>/<name>. On macOS it is compressed to AAC (.m4a) with
- * afconvert, which keeps a lesson far under 500 KB; elsewhere the WAV is kept.
+ * afconvert (or ffmpeg on Linux), which keeps a lesson far under 500 KB; without either the WAV is kept.
  */
 export async function saveClip(wav: Buffer, dir: string, name: string): Promise<{ url: string; bytes: number }> {
   const folder = path.join(process.cwd(), "public", "audio", dir)
@@ -118,7 +118,10 @@ export async function saveClip(wav: Buffer, dir: string, name: string): Promise<
   await writeFile(wavPath, wav)
   try {
     const m4aPath = path.join(folder, `${name}.m4a`)
-    await run("afconvert", ["-f", "m4af", "-d", "aac", "-b", "32000", wavPath, m4aPath])
+    // afconvert on macOS; ffmpeg on a Linux server when it is installed.
+    await run("afconvert", ["-f", "m4af", "-d", "aac", "-b", "32000", wavPath, m4aPath]).catch(() =>
+      run("ffmpeg", ["-loglevel", "error", "-y", "-i", wavPath, "-c:a", "aac", "-b:a", "32k", m4aPath])
+    )
     await unlink(wavPath)
     const { size } = await import("node:fs/promises").then((fs) => fs.stat(m4aPath))
     return { url: `/audio/${dir}/${name}.m4a`, bytes: size }

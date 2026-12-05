@@ -10,6 +10,7 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.15](#0015) | 2026-12-06 | A simpler settings menu for the team test, and the app runs on a server. |
 | [0.0.14](#0014) | 2026-12-05 | Version 2 of the video in the aboalrejal look; the evaluation counts PhET labs. |
 | [0.0.13](#0013) | 2026-12-04 | The tools that record and cut the submission video. |
 | [0.0.12](#0012) | 2026-12-04 | The video script; the evaluation run knows about board pages. |
@@ -24,6 +25,15 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.15
+
+2026-12-06
+
+- The account menu keeps only the voice, sound and on-screen text. The school stage, model and thinking effort are gone from it; every lesson uses Gemini 4 Hydrogen on low effort (`withFixedModel` in `ai-options.ts`), and the demo lessons and labs stay in the sidebar.
+- The level is automatic: `/api/explain` takes `stage` as optional, and without it the prompt asks the model to work out the level from the question and set `grade_level` (cache key `auto`). A fractions question came back as `primary`.
+- `src/app/api/files/[...path]`: `next start` serves only the `public/` files that existed at build time, so lesson audio and pictures made on a server gave 404. A fallback rewrite in `next.config.ts` now sends `/audio/*` and `/lesson-media/*` to this route (checked: a new lesson's audio returns 200 in production).
+- Audio is compressed with ffmpeg when afconvert is missing (Linux servers); without either the WAV is kept. `docs/deploy-hostinger.md` explains the deploy and where the keys go. ESLint skips `video/`.
 
 ## 0.0.14
 

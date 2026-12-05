@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored skills, not app code.
     ".agents/**",
+    // Node scripts that record and cut the submission video.
+    "video/**",
     ".claude/**",
   ]),
 ]);

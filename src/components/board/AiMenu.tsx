@@ -1,8 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { AudioLines, Brain, Sparkles } from "lucide-react"
-import { EFFORTS, GOOGLE_VOICES, LESSON_MODELS, VOICE_PROVIDERS, type AiSettings } from "@/lib/ai-options"
+import { AudioLines } from "lucide-react"
+import { GOOGLE_VOICES, VOICE_PROVIDERS, type AiSettings } from "@/lib/ai-options"
 import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -18,7 +18,7 @@ type Status = { google: { ready: boolean }; humain: { ready: boolean; voices: { 
 const DIALECT: Record<string, string> = { ars: "سعودي", apc: "شامي", ary: "مغربي", arz: "مصري" }
 const GENDER: Record<string, string> = { male: "رجالي", female: "نسائي" }
 
-/** Account menu items for the lesson model, thinking effort and voice. Keys stay on the server. */
+/** Account menu items for the voice (the lesson model is fixed: Hydrogen, low effort). Keys stay on the server. */
 export function AiMenu({ ai, onChange }: { ai: AiSettings; onChange: (ai: AiSettings) => void }) {
   const [status, setStatus] = React.useState<Status | null>(null)
 
@@ -30,44 +30,10 @@ export function AiMenu({ ai, onChange }: { ai: AiSettings; onChange: (ai: AiSett
   }, [])
 
   const set = (patch: Partial<AiSettings>) => onChange({ ...ai, ...patch })
-  const model = LESSON_MODELS.find((m) => m.id === ai.model)
   const missing = (ready?: boolean) => (status && !ready ? " · المفتاح ناقص" : "")
 
   return (
     <>
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger>
-          <Sparkles /> النموذج: {model?.label}
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className="w-64">
-          <DropdownMenuRadioGroup value={ai.model} onValueChange={(v) => set({ model: v as AiSettings["model"] })}>
-            {LESSON_MODELS.map((m) => (
-              <DropdownMenuRadioItem key={m.id} value={m.id} dir="ltr" className="justify-between">
-                <span>{m.label}</span>
-                {m.note && <span className="text-xs text-muted-foreground">{m.note}</span>}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-          {status && !status.google.ready && <p className="px-2 py-1.5 text-xs text-red-600">مفتاح Gemini ناقص في ‎.env.local‎</p>}
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger>
-          <Brain /> عمق التفكير: {EFFORTS.find((e) => e.id === ai.effort)?.label}
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className="w-52">
-          <DropdownMenuRadioGroup value={ai.effort} onValueChange={(v) => set({ effort: v as AiSettings["effort"] })}>
-            {EFFORTS.map((e) => (
-              <DropdownMenuRadioItem key={e.id} value={e.id} className="justify-between">
-                <span>{e.label}</span>
-                {e.note && <span className="text-xs text-muted-foreground">{e.note}</span>}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
           <AudioLines /> الصوت: {ai.voiceProvider === "humain" ? "HUMAIN" : "Google"}

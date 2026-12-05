@@ -2,16 +2,13 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Atom, Captions, Presentation, User, Volume2, VolumeX, X } from "lucide-react"
-import type { GradeLevel, Lesson } from "@/lib/schema"
+import { Captions, User, Volume2, VolumeX, X } from "lucide-react"
+import type { Lesson } from "@/lib/schema"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -27,12 +24,6 @@ import { addToHistory } from "@/lib/history"
 import { QuizPanel } from "@/components/whiteboard/QuizPanel"
 import { paperClass } from "./paper"
 import { cn } from "@/lib/utils"
-
-const STAGES: { value: GradeLevel; label: string }[] = [
-  { value: "primary", label: "ابتدائي" },
-  { value: "intermediate", label: "متوسط" },
-  { value: "secondary", label: "ثانوي" },
-]
 
 const PHASES = ["نقرأ سؤالك…", "نرتّب السبورة…", "نسجّل صوت الشرح…"]
 
@@ -97,7 +88,7 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
       const res = await fetch("/api/explain", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...a, stage: prefs.stage, settings: prefs.ai }),
+        body: JSON.stringify({ ...a, settings: prefs.ai }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.lesson) throw new Error(data.error ?? "حدث خطأ. حاول مرة ثانية.")
@@ -180,15 +171,6 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
           <DropdownMenuContent align="start" className="w-64">
             <DropdownMenuLabel>الإعدادات</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">المرحلة الدراسية</DropdownMenuLabel>
-            <DropdownMenuRadioGroup value={prefs.stage} onValueChange={(v) => setPrefs({ stage: v as GradeLevel })}>
-              {STAGES.map((s) => (
-                <DropdownMenuRadioItem key={s.value} value={s.value}>
-                  {s.label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
             <AiMenu ai={prefs.ai} onChange={(ai) => setPrefs({ ai })} />
             <DropdownMenuSeparator />
             <DropdownMenuCheckboxItem checked={!prefs.muted} onCheckedChange={(on) => setPrefs({ muted: !on })}>
@@ -197,22 +179,6 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
             <DropdownMenuCheckboxItem checked={prefs.captions} onCheckedChange={(on) => setPrefs({ captions: Boolean(on) })}>
               <Captions /> نص الشرح على الشاشة
             </DropdownMenuCheckboxItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/session/demo">
-                <Presentation /> درس تجريبي: الدوائر
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/session/money">
-                <Presentation /> درس تجريبي: سيكولوجية المال
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/labs">
-                <Atom /> المعامل الافتراضية
-              </Link>
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <button

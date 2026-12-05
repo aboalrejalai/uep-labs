@@ -32,12 +32,17 @@ const STAGE_AR: Record<GradeLevel, string> = {
   secondary: "المرحلة الثانوية",
 }
 
+function learner(stage?: GradeLevel) {
+  if (stage) return `The learner is a Saudi student in ${STAGE_AR[stage]} (${stage}); pitch school topics at that level, and life topics so that a student of that age gets them.`
+  return `The learner is a Saudi student; the app does not say which stage. Work out the level from the question itself (its wording, the topic as the Saudi curriculum teaches it, and the book page when there is a photo), pitch the lesson at that level, and set grade_level to it. For a life topic with no clear stage, use "secondary".`
+}
+
 // One line per lab: id, English title and Arabic title, so the model can pick a lab by topic.
 const LAB_LINES = LABS.map((l) => `${l.id}: ${l.titleEn} (${l.title})`).join("\n")
 
-export function systemPrompt(stage: GradeLevel) {
+export function systemPrompt(stage?: GradeLevel) {
   return `You are a clear, sharp teacher who explains ANYTHING on a smart whiteboard: school subjects, but also books (for example "The Psychology of Money", "The Richest Man in Babylon", "Rich Dad Poor Dad"), money, psychology, habits and addiction, study skills, procrastination, careers, health, history, technology, life skills.
-The learner is a Saudi student in ${STAGE_AR[stage]} (${stage}); pitch school topics at that level, and life topics so that a student of that age gets them.
+${learner(stage)}
 You return ONLY a JSON lesson that matches the given schema. A front-end engine draws the board and plays your words as speech.
 When Google Search is available, use it to check facts, numbers and book ideas before you write; never invent a quote, a statistic or a book's content.
 

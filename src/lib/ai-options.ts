@@ -41,7 +41,7 @@ const ids = <T extends readonly { id: string }[]>(list: T) => list.map((x) => x.
 
 export const aiSettingsSchema = z.object({
   model: z.enum(ids(LESSON_MODELS)).default("gemini-4-hydrogen"),
-  effort: z.enum(ids(EFFORTS)).default("medium"),
+  effort: z.enum(ids(EFFORTS)).default("low"),
   // HUMAIN is the default: Google's free TTS allows only 3 clips a minute, fewer than one lesson needs.
   voiceProvider: z.enum(ids(VOICE_PROVIDERS)).default("humain"),
   googleVoice: z.enum(ids(GOOGLE_VOICES)).default("Charon"),
@@ -51,6 +51,11 @@ export const aiSettingsSchema = z.object({
 
 export type AiSettings = z.infer<typeof aiSettingsSchema>
 export const DEFAULT_AI: AiSettings = aiSettingsSchema.parse({})
+
+/** The menu no longer offers a model or thinking effort: every lesson uses Hydrogen on low effort. */
+export function withFixedModel(s: AiSettings): AiSettings {
+  return { ...s, model: DEFAULT_AI.model, effort: DEFAULT_AI.effort }
+}
 
 /** The part of the settings that changes the lesson or its audio (goes into the cache key). */
 export function settingsKey(s: AiSettings) {
