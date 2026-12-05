@@ -1,0 +1,317 @@
+{
+  "lesson_id": "physics_series_parallel_01",
+  "title": "التوصيل على التوالي والتوازي",
+  "grade_level": "secondary",
+  "layout_pattern": "flow_vertical",
+  "steps": [
+    {
+      "id": "step_1",
+      "say": "الدائرة الكهربائية مسار مغلق، يخرج فيه التيار من البطارية ويمر في المقاومات ثم يعود إليها. وتوصل المقاومات بطريقتين: على التوالي، أو على التوازي.",
+      "audio_url": "/demo/series-parallel/step_1.m4a",
+      "duration_ms": 11920,
+      "board_actions": [
+        {
+          "type": "heading",
+          "text": "التوصيل على التوالي والتوازي"
+        },
+        {
+          "type": "icon",
+          "name": "battery",
+          "label": "مصدر الجهد"
+        },
+        {
+          "type": "box",
+          "text": "الدائرة الكهربائية",
+          "sub": "مسار مغلق يسري فيه التيار",
+          "color": "blue"
+        },
+        {
+          "type": "badge_pair",
+          "items": [
+            "التوالي",
+            "التوازي"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "step_2",
+      "say": "في التوصيل على التوالي توضع المقاومات واحدة بعد الأخرى في مسار واحد، لذلك يمر التيار نفسه في كل مقاومة.",
+      "audio_url": "/demo/series-parallel/step_2.m4a",
+      "duration_ms": 8440,
+      "board_actions": [
+        {
+          "type": "heading",
+          "text": "أولاً: التوصيل على التوالي"
+        },
+        {
+          "type": "bubble",
+          "text": "مسار واحد، والتيار نفسه في الجميع",
+          "color": "yellow"
+        },
+        {
+          "type": "circuit",
+          "arrangement": "series",
+          "component": "bulb",
+          "count": 2,
+          "caption": "مصباحان على التوالي"
+        },
+        {
+          "type": "formula",
+          "latex": "I = I_1 = I_2 = I_3"
+        }
+      ]
+    },
+    {
+      "id": "step_3",
+      "say": "أما جهد البطارية فيتوزع على المقاومات، ومجموع فروق الجهد يساوي جهد المصدر. والمقاومة المكافئة هي مجموع المقاومات، فكل مقاومة نضيفها تقلل التيار.",
+      "audio_url": "/demo/series-parallel/step_3.m4a",
+      "duration_ms": 12000,
+      "board_actions": [
+        {
+          "type": "formula",
+          "latex": "V = V_1 + V_2 + V_3"
+        },
+        {
+          "type": "formula",
+          "latex": "R_{eq} = R_1 + R_2 + R_3"
+        },
+        {
+          "type": "note",
+          "text": "كل مقاومة تضاف على التوالي تزيد المقاومة الكلية وتقلل التيار",
+          "tone": "info"
+        }
+      ]
+    },
+    {
+      "id": "step_4",
+      "say": "مثال: مقاومتان، ستة أوم وثلاثة أوم، على التوالي مع بطارية تسعة فولت. المقاومة المكافئة تسعة أوم، فيكون التيار أمبيراً واحداً، وجهد المقاومتين ستة فولت وثلاثة فولت.",
+      "audio_url": "/demo/series-parallel/step_4.m4a",
+      "duration_ms": 13080,
+      "board_actions": [
+        {
+          "type": "box",
+          "text": "مثال التوالي",
+          "sub": "6 أوم و 3 أوم مع بطارية 9 فولت",
+          "color": "orange"
+        },
+        {
+          "type": "circuit",
+          "arrangement": "series",
+          "component": "resistor",
+          "count": 2,
+          "labels": [
+            "6 Ω",
+            "3 Ω"
+          ],
+          "caption": "بطارية 9 فولت"
+        },
+        {
+          "type": "list",
+          "items": [
+            "المكافئة: 6 + 3 = 9 أوم",
+            "التيار: 9 ÷ 9 = 1 أمبير",
+            "الجهد: 6 فولت و 3 فولت، ومجموعهما 9"
+          ],
+          "style": "number"
+        }
+      ],
+      "checkpoint": {
+        "question": "ثلاث مقاومات 2 و 4 و 6 أوم على التوالي. كم المقاومة المكافئة؟",
+        "options": [
+          "12 أوم",
+          "4 أوم",
+          "1.1 أوم"
+        ],
+        "correct_index": 0,
+        "explanation": "على التوالي نجمع المقاومات: 2 + 4 + 6 = 12 أوم."
+      }
+    },
+    {
+      "id": "step_5",
+      "say": "وعيب التوالي أن احتراق مصباح واحد يفتح الدائرة كلها، فتنطفئ بقية المصابيح، كما في بعض أنوار الزينة القديمة.",
+      "audio_url": "/demo/series-parallel/step_5.m4a",
+      "duration_ms": 8840,
+      "board_actions": [
+        {
+          "type": "circuit",
+          "arrangement": "series",
+          "component": "bulb",
+          "count": 3,
+          "open": 2,
+          "caption": "احترق مصباح: انطفأ الجميع"
+        },
+        {
+          "type": "note",
+          "text": "على التوالي: انقطاع مصباح واحد يطفئ الجميع",
+          "tone": "warning"
+        }
+      ],
+      "checkpoint": {
+        "question": "ثلاثة مصابيح على التوالي واحترق أحدها. ماذا يحدث للباقي؟",
+        "options": [
+          "تنطفئ كلها",
+          "يزداد ضوؤها",
+          "لا تتأثر"
+        ],
+        "correct_index": 0,
+        "explanation": "المسار الوحيد انقطع، فتوقف التيار في الدائرة كلها."
+      }
+    },
+    {
+      "id": "step_6",
+      "say": "ثانياً التوازي: هنا لكل مقاومة فرع خاص بها، وطرفا كل فرع متصلان مباشرة بقطبي البطارية، فيكون فرق الجهد نفسه على كل فرع.",
+      "audio_url": "/demo/series-parallel/step_6.m4a",
+      "duration_ms": 9480,
+      "board_actions": [
+        {
+          "type": "heading",
+          "text": "ثانياً: التوصيل على التوازي"
+        },
+        {
+          "type": "bubble",
+          "text": "عدة فروع، والجهد نفسه على كل فرع",
+          "color": "green"
+        },
+        {
+          "type": "circuit",
+          "arrangement": "parallel",
+          "component": "bulb",
+          "count": 3,
+          "caption": "ثلاثة مصابيح على التوازي"
+        },
+        {
+          "type": "formula",
+          "latex": "V = V_1 = V_2 = V_3"
+        }
+      ]
+    },
+    {
+      "id": "step_7",
+      "say": "والتيار الكلي يتوزع على الفروع، فهو مجموع تياراتها. ومقلوب المقاومة المكافئة يساوي مجموع مقلوبات المقاومات، فتكون المكافئة أصغر من أصغر مقاومة.",
+      "audio_url": "/demo/series-parallel/step_7.m4a",
+      "duration_ms": 11960,
+      "board_actions": [
+        {
+          "type": "formula",
+          "latex": "I = I_1 + I_2 + I_3"
+        },
+        {
+          "type": "formula",
+          "latex": "\\frac{1}{R_{eq}} = \\frac{1}{R_1} + \\frac{1}{R_2} + \\frac{1}{R_3}"
+        },
+        {
+          "type": "note",
+          "text": "المقاومة المكافئة على التوازي أصغر من أصغر مقاومة في الدائرة",
+          "tone": "success"
+        }
+      ]
+    },
+    {
+      "id": "step_8",
+      "say": "نأخذ المقاومتين نفسيهما، ستة وثلاثة أوم، على التوازي مع البطارية نفسها. المكافئة أومان فقط، والتيار الكلي أربعة أمبير ونصف: واحد ونصف في فرع، وثلاثة في الآخر.",
+      "audio_url": "/demo/series-parallel/step_8.m4a",
+      "duration_ms": 12800,
+      "board_actions": [
+        {
+          "type": "box",
+          "text": "مثال التوازي",
+          "sub": "6 أوم و 3 أوم مع بطارية 9 فولت",
+          "color": "purple"
+        },
+        {
+          "type": "circuit",
+          "arrangement": "parallel",
+          "component": "resistor",
+          "count": 2,
+          "labels": [
+            "6 Ω",
+            "3 Ω"
+          ],
+          "caption": "بطارية 9 فولت"
+        },
+        {
+          "type": "list",
+          "items": [
+            "المكافئة: 1/6 + 1/3 = 1/2، إذن 2 أوم",
+            "التيار الكلي: 9 ÷ 2 = 4.5 أمبير",
+            "الفرعان: 1.5 أمبير و 3 أمبير"
+          ],
+          "style": "number"
+        }
+      ],
+      "checkpoint": {
+        "question": "مقاومتان 6 أوم و 3 أوم على التوازي. كم المقاومة المكافئة؟",
+        "options": [
+          "9 أوم",
+          "2 أوم",
+          "4.5 أوم"
+        ],
+        "correct_index": 1,
+        "explanation": "1/6 + 1/3 = 1/2، إذن المكافئة 2 أوم، وهي أصغر من أصغر مقاومة."
+      }
+    },
+    {
+      "id": "step_9",
+      "say": "لهذا توصل أجهزة المنزل على التوازي: كل جهاز يأخذ جهد المصدر كاملاً، ويعمل أو يتوقف وحده دون أن يطفئ غيره.",
+      "audio_url": "/demo/series-parallel/step_9.m4a",
+      "duration_ms": 8400,
+      "board_actions": [
+        {
+          "type": "circuit",
+          "arrangement": "parallel",
+          "component": "bulb",
+          "count": 3,
+          "open": 2,
+          "caption": "فصلنا جهازاً: الباقي يعمل"
+        },
+        {
+          "type": "icon",
+          "name": "house",
+          "label": "أجهزة المنزل"
+        },
+        {
+          "type": "badge_pair",
+          "items": [
+            "التوالي: تيار واحد وجهد يتوزع",
+            "التوازي: جهد واحد وتيار يتوزع"
+          ]
+        }
+      ],
+      "checkpoint": {
+        "question": "لماذا توصل أجهزة المنزل على التوازي؟",
+        "options": [
+          "لتقليل الجهد على كل جهاز",
+          "ليعمل كل جهاز وحده وبالجهد كاملاً",
+          "لزيادة المقاومة الكلية"
+        ],
+        "correct_index": 1,
+        "explanation": "على التوازي يأخذ كل فرع جهد المصدر كاملاً، وفصل جهاز لا يقطع بقية الفروع."
+      }
+    },
+    {
+      "id": "step_10",
+      "say": "والآن جرّب بنفسك في المعمل: صل مصباحين على التوالي ثم على التوازي، وقارن إضاءتهما، ثم افصل مصباحاً في كل دائرة ولاحظ ما يحدث للآخر.",
+      "audio_url": "/demo/series-parallel/step_10.m4a",
+      "duration_ms": 10400,
+      "board_actions": [
+        {
+          "type": "heading",
+          "text": "جرّب بنفسك"
+        },
+        {
+          "type": "list",
+          "items": [
+            "اسحب بطارية ومصباحين وأسلاكاً",
+            "صلهما على التوالي ثم على التوازي",
+            "افصل مصباحاً ولاحظ المصباح الآخر"
+          ],
+          "style": "check"
+        }
+      ],
+      "open_lab": {
+        "lab_id": "circuit-construction-kit-dc"
+      }
+    }
+  ]
+}
