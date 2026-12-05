@@ -1,6 +1,8 @@
-import type { NextConfig } from "next"
+// Plain JavaScript on purpose: Hostinger's build server cannot run Next's native compiler
+// (old glibc), so a next.config.ts could not be loaded there.
 
-const nextConfig: NextConfig = {
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   // No Next.js badge on the screen while the app is recorded or demoed.
   devIndicators: false,
   // Lesson audio and pictures are written while the server runs; `next start` serves only the
@@ -14,14 +16,6 @@ const nextConfig: NextConfig = {
         { source: "/lesson-media/:path*", destination: "/api/files/lesson-media/:path*" },
       ],
     }
-  },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
   },
 }
 

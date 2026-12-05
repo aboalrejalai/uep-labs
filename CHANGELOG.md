@@ -10,6 +10,7 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.16](#0016) | 2026-12-06 | The app builds on Hostinger. |
 | [0.0.15](#0015) | 2026-12-06 | A simpler settings menu for the team test, and the app runs on a server. |
 | [0.0.14](#0014) | 2026-12-05 | Version 2 of the video in the aboalrejal look; the evaluation counts PhET labs. |
 | [0.0.13](#0013) | 2026-12-04 | The tools that record and cut the submission video. |
@@ -25,6 +26,12 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.16
+
+2026-12-06
+
+- Hostinger's build server cannot run Next's native compiler (old glibc), so `next.config.ts` failed to load and the deploy of labs.aboalrejal.com failed. The config is now `next.config.mjs` (plain JavaScript), the build is `next build --webpack`, and Tailwind runs through `postcss.config.mjs` (`@tailwindcss/postcss`) instead of the Turbopack-only loader.
 
 ## 0.0.15
 
