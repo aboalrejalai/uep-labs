@@ -15,20 +15,25 @@ import {
 import { removeFromHistory, syncHistory, useHistory } from "@/lib/history"
 import { ACTIVE_CLASS } from "@/components/nav-main"
 
-/** «دروسي»: every lesson the student asked for, newest first, to open again with its notes. */
+/** «دروس الفريق»: every lesson saved on the server (anyone's), newest first, to open again at once. */
 export function NavHistory({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname()
   const history = useHistory()
 
+  // Lessons anyone on the team asked for are saved on the server; fetch new ones on open and
+  // whenever the tab comes back into view.
   React.useEffect(() => {
     void syncHistory()
+    const onFocus = () => void syncHistory()
+    window.addEventListener("focus", onFocus)
+    return () => window.removeEventListener("focus", onFocus)
   }, [])
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>دروسي</SidebarGroupLabel>
+      <SidebarGroupLabel>دروس الفريق</SidebarGroupLabel>
       <SidebarMenu>
-        {history.length === 0 && <p className="px-2 py-1 text-xs leading-relaxed text-muted-foreground">اسأل السبورة، وكل درس يُحفظ هنا مع ملاحظاتك لترجع له متى شئت.</p>}
+        {history.length === 0 && <p className="px-2 py-1 text-xs leading-relaxed text-muted-foreground">اسأل السبورة، وكل درس يسأله أي أحد من الفريق يُحفظ هنا ويفتح فوراً بدون انتظار.</p>}
         {history.map((h) => (
           <SidebarMenuItem key={h.id}>
             <SidebarMenuButton asChild tooltip={h.question || h.title} isActive={pathname === `/session/${h.id}`} className={ACTIVE_CLASS}>
@@ -37,7 +42,7 @@ export function NavHistory({ onNavigate }: { onNavigate: () => void }) {
                 <span>{h.title}</span>
               </Link>
             </SidebarMenuButton>
-            <SidebarMenuAction showOnHover aria-label={`احذف «${h.title}» من دروسي`} onClick={() => removeFromHistory(h.id)}>
+            <SidebarMenuAction showOnHover aria-label={`أخفِ «${h.title}» من القائمة`} onClick={() => removeFromHistory(h.id)}>
               <X />
             </SidebarMenuAction>
           </SidebarMenuItem>

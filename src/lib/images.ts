@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import type { BoardAction, Lesson } from "./schema"
 import { isSafeSvg } from "./svg-safe"
+import { dataDir } from "./data-dir"
 
 // Finds the real pictures a lesson asks for and saves them next to the lesson, so the board
 // never loads them from the internet again. The model only gives search words.
@@ -110,10 +111,10 @@ async function download(url: string, file: string) {
 
 /**
  * Resolve every image action of a lesson. Found images are saved to
- * public/lesson-media/<key>/ and get a local `src`; images that cannot be found are removed.
+ * the lesson-media folder (data-dir.ts) and get a local `src`; images that cannot be found are removed.
  */
 export async function resolveImages(lesson: Lesson, key: string): Promise<{ lesson: Lesson; bytes: number; missing: number }> {
-  const dir = join(process.cwd(), "public", "lesson-media", key)
+  const dir = join(dataDir("lesson-media"), key)
   let bytes = 0
   let missing = 0
   let made = false

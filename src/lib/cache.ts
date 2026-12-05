@@ -2,12 +2,13 @@ import "server-only"
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { lessonSchema, type Lesson } from "./schema"
+import { dataDir } from "./data-dir"
 
-// Local disk cache for the hackathon: one JSON file per lesson in .cache/lessons, audio in
-// public/audio/<key>/. Both are git-ignored. A database can replace this file later behind
+// Local disk cache for the hackathon: one JSON file per lesson, audio and pictures beside it
+// (folders in data-dir.ts). A database can replace this file later behind
 // the same two functions.
 
-const DIR = path.join(process.cwd(), ".cache", "lessons")
+const DIR = dataDir("lessons")
 const KEY_RE = /^[a-f0-9]{24}$/
 
 export function isLessonKey(key: string) {

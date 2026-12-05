@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
+import { dataDir, type DataKind } from "@/lib/data-dir"
 
-// Serves the files the server writes while it runs (lesson audio and pictures). `next start`
-// serves only the public/ files that existed at build time, so next.config.ts sends
+// Serves the files the server writes while it runs (lesson audio and pictures), from the data
+// folder (data-dir.ts). `next start` serves only public/ files from build time, so next.config.mjs sends
 // /audio/* and /lesson-media/* here when no build-time file matches.
 
 const ROOTS = new Set(["audio", "lesson-media"])
@@ -24,7 +25,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ path: string[]
     return new Response("Not found", { status: 404 })
   }
   try {
-    const body = await readFile(path.join(process.cwd(), "public", ...parts))
+    const body = await readFile(path.join(dataDir(parts[0] as DataKind), ...parts.slice(1)))
     // svg files are sanitised when saved (svg-safe.ts); the CSP blocks scripts anyway.
     return new Response(body, {
       headers: {
