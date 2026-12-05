@@ -1,6 +1,7 @@
 import "server-only"
 import { execFile } from "node:child_process"
 import { mkdir, writeFile, unlink } from "node:fs/promises"
+import { dataDir } from "./data-dir"
 import path from "node:path"
 import { promisify } from "node:util"
 import { DEFAULT_AI, GOOGLE_TTS_MODEL, HUMAIN_TTS_MODEL, type AiSettings } from "./ai-options"
@@ -108,11 +109,11 @@ async function speakHumain(text: string, voiceId: string): Promise<Buffer> {
 }
 
 /**
- * Save a clip under public/audio/<dir>/<name>. On macOS it is compressed to AAC (.m4a) with
+ * Save a clip under the audio folder (data-dir.ts), served at /audio/<dir>/<name>. On macOS it is compressed to AAC (.m4a) with
  * afconvert (or ffmpeg on Linux), which keeps a lesson far under 500 KB; without either the WAV is kept.
  */
 export async function saveClip(wav: Buffer, dir: string, name: string): Promise<{ url: string; bytes: number }> {
-  const folder = path.join(process.cwd(), "public", "audio", dir)
+  const folder = path.join(dataDir("audio"), dir)
   await mkdir(folder, { recursive: true })
   const wavPath = path.join(folder, `${name}.wav`)
   await writeFile(wavPath, wav)

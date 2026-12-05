@@ -171,7 +171,7 @@ export function LessonView({
         </div>
 
         {status === "ready" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-6 pb-32 text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 pr-20 pl-6 pb-32 text-center md:px-6">
             <p className="font-board max-w-2xl text-4xl leading-[1.35] text-[#1d1d1f] md:text-5xl">{lesson.title}</p>
             <button
               type="button"
@@ -186,7 +186,7 @@ export function LessonView({
 
       {/* Pages: one dot per page so far, and the whole board as a map */}
       {started && layout && pageCount > 1 && (
-        <div className="absolute top-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-black/10 bg-white/95 p-1 shadow-[0_4px_16px_rgba(0,0,0,0.08)] backdrop-blur">
+        <div className="absolute top-[68px] left-1/2 z-30 flex -translate-x-1/2 md:top-4 items-center gap-1 rounded-full border border-black/10 bg-white/95 p-1 shadow-[0_4px_16px_rgba(0,0,0,0.08)] backdrop-blur">
           {layout.pages.map((_, p) => {
             const reached = layout.stepPage.slice(0, index + 1).includes(p)
             return (

@@ -10,6 +10,7 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.17](#0017) | 2026-12-06 | Works on phones and iPads; the team's lessons are kept on the server for everyone. |
 | [0.0.16](#0016) | 2026-12-06 | The app builds on Hostinger. |
 | [0.0.15](#0015) | 2026-12-06 | A simpler settings menu for the team test, and the app runs on a server. |
 | [0.0.14](#0014) | 2026-12-05 | Version 2 of the video in the aboalrejal look; the evaluation counts PhET labs. |
@@ -26,6 +27,13 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.17
+
+2026-12-06
+
+- Phones: the voice choice sits inside the account menu instead of a submenu that opened off the screen; the menu scrolls when it is taller than the screen. The welcome text and a lesson's title stay clear of the pen toolbar, and the page numbers sit under the top buttons, with the board starting lower (`PHONE_TOP_SPACE` in `layoutEngine.ts`). Checked at 375x812 and 768x1024: board, account menu, a full lesson with its lab, the quiz panel, home, labs and the sidebar.
+- Lessons are kept for the whole team: in production they are saved outside the app (`~/uep-labs-data`, or `UEP_DATA_DIR`; `src/lib/data-dir.ts`), so a redeploy keeps them, and audio and pictures are served from there by `/api/files`. The sidebar list is now «دروس الفريق»: it shows every lesson saved on the server and refreshes when the tab comes back into view, so a question one member asked opens at once for the others.
 
 ## 0.0.16
 

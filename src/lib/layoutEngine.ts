@@ -41,6 +41,9 @@ export const labHeight = (w: number) => Math.round(w * 0.6) + 56
 
 export const BOARD_PADDING = 24
 export const TOP_SPACE = 76 // room for the floating buttons at the top of the board
+// On a phone the page numbers sit under those buttons (LessonView), so the board starts lower.
+const PHONE_WIDTH = 700
+const PHONE_TOP_SPACE = 124
 export const BOTTOM_SPACE = 150 // room for the question bar at the bottom
 export const GAP = 22
 const CONNECTOR = 44
@@ -144,7 +147,8 @@ export function layoutLesson(lesson: Pick<Lesson, "layout_pattern" | "steps">, w
   const cols = columnsFor(lesson.layout_pattern, inner)
   const colGap = 28
   const colWidth = (inner - colGap * (cols - 1)) / cols
-  const colTops = Array.from({ length: cols }, () => TOP_SPACE)
+  const pageTop: number = width < PHONE_WIDTH ? PHONE_TOP_SPACE : TOP_SPACE
+  const colTops = Array.from({ length: cols }, () => pageTop)
   const lastInCol: (BoardAction | undefined)[] = Array.from({ length: cols })
   const items: PlacedAction[] = []
 
@@ -156,7 +160,7 @@ export function layoutLesson(lesson: Pick<Lesson, "layout_pattern" | "steps">, w
     if (step.board_actions?.[0]?.type === "heading" && pageHasContent) {
       closePage()
       page++
-      colTops.fill(TOP_SPACE)
+      colTops.fill(pageTop)
       lastInCol.fill(undefined)
       pageHasContent = false
     }

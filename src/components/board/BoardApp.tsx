@@ -121,7 +121,7 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
         </LessonView>
       ) : (
         <div data-board-scroll className={cn("absolute inset-0", paperClass(prefs.paper))}>
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 pb-28">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center pr-20 pl-6 pb-28 md:px-6">
             {!busy && !ink.items.length && (
               <p className="font-board max-w-xl text-center text-[32px] leading-[1.4] text-[#1d1d1f] md:text-[44px]">
                 اسألني عن أي شيء وسأشرحه على السبورة
@@ -168,7 +168,7 @@ export function BoardApp({ initialLesson, initialId }: { initialLesson?: Lesson;
           <DropdownMenuTrigger aria-label="الحساب والإعدادات" className={roundBtn}>
             <User className="size-5" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-64">
+          <DropdownMenuContent align="start" className="max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto">
             <DropdownMenuLabel>الإعدادات</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <AiMenu ai={prefs.ai} onChange={(ai) => setPrefs({ ai })} />
