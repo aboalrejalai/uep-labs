@@ -10,6 +10,7 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| [0.0.18](#0018) | 2026-12-06 | The submission: the demo video link and the evaluation results. |
 | [0.0.17](#0017) | 2026-12-06 | Works on phones and iPads; the team's lessons are kept on the server for everyone. |
 | [0.0.16](#0016) | 2026-12-06 | The app builds on Hostinger. |
 | [0.0.15](#0015) | 2026-12-06 | A simpler settings menu for the team test, and the app runs on a server. |
@@ -27,6 +28,13 @@ All notable changes to UEP Labs are recorded in this file, newest first.
 | [0.0.3](#003) | 2026-12-02 | The board becomes a full-screen app like the reference video, with a question bar, mic and a pen that writes. |
 | [0.0.2](#002) | 2026-12-02 | The Next.js app starts: the Takwin Soft shell and the lesson contract. |
 | [0.0.1](#001) | 2026-12-02 | The repository is set up with the project definition, the lesson contract and the Saudi Soft skill. |
+
+## 0.0.18
+
+2026-12-06
+
+- README links the final demo video (https://www.youtube.com/watch?v=p9J_FyBn1Tw), the live app and the evaluation results.
+- `docs/eval/results.md`: the last evaluation run (14 of 16 cases pass; lessons 115 to 303 KB; repeated lessons from the cache).
 
 ## 0.0.17
 

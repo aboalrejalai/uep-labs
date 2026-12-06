@@ -2,6 +2,12 @@
 
 UEP Labs is team UEP Labs' entry in the **Shiraa 2026** hackathon (Education and Learning track). It is an Arabic smart whiteboard: a student writes a question or uploads a photo of the page, and gets an explanation in steps. Each step has a voice that speaks it, hand-drawn writing on the board in time with the voice, and an interactive 3D model when the lesson needs one, such as an electrical circuit, conic sections or molecules.
 
+## Links
+
+- **Demo video:** https://www.youtube.com/watch?v=p9J_FyBn1Tw
+- **Live app:** https://labs.aboalrejal.com
+- **Evaluation results:** `docs/eval/results.md`
+
 ## How it works
 
 1. **Student input:** a question or an image, plus the school stage.
